@@ -67,7 +67,9 @@ const languageOptions = supportedLanguages.map((item) => ({
                         <Icon name="material-symbols:palette-outline" class="text-[1.25rem]"></Icon>
                     </button>
             )}
-            <LanguageSwitch client:idle currentLang={currentLang} label={i18n(I18nKey.language, currentLang)} options={languageOptions}></LanguageSwitch>
+            {supportedLanguages.length > 1 && (
+                <LanguageSwitch client:idle currentLang={currentLang} label={i18n(I18nKey.language, currentLang)} options={languageOptions}></LanguageSwitch>
+            )}
             <LightDarkSwitch client:idle></LightDarkSwitch>
             <button aria-label="Menu" name="Nav Menu" class="btn-plain scale-animation rounded-xl w-11 h-11 active:scale-90 md:!hidden" id="nav-menu-switch">
                 <Icon name="material-symbols:menu-rounded" class="text-[1.25rem]"></Icon>

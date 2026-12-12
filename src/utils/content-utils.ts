@@ -3,7 +3,7 @@ import I18nKey from "@i18n/i18nKey";
 import {
 	DEFAULT_LOCALE,
 	getLocalePrefix,
-	isPrefixedLocale,
+	isKnownLocalePrefix,
 	type SupportedLanguage,
 } from "@i18n/locales";
 import { i18n } from "@i18n/translation";
@@ -12,7 +12,7 @@ import { getPostSlug, localeUrl } from "@utils/url-utils.ts";
 export function isTranslatedPostId(id: string): boolean {
 	const slashIndex = id.indexOf("/");
 	if (slashIndex <= 0) return false;
-	return isPrefixedLocale(id.slice(0, slashIndex));
+	return isKnownLocalePrefix(id.slice(0, slashIndex));
 }
 
 export function getCanonicalPostId(id: string): string {

@@ -40,6 +40,10 @@ export type SiteConfig = {
 	favicon: Favicon[];
 };
 
+export type I18nConfig = {
+	disabled: string[];
+};
+
 export type AnalyticsConfig = {
 	google: {
 		enable: boolean;

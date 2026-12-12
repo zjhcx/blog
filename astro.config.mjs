@@ -19,6 +19,11 @@ import remarkGithubAdmonitionsToDirectives from "remark-github-admonitions-to-di
 import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
 import { expressiveCodeConfig } from "./src/config.ts";
+import {
+	ALL_PREFIXED_LOCALES,
+	PREFIXED_LOCALES,
+	supportedLanguages,
+} from "./src/i18n/locales.ts";
 import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.js";
 import { pluginLanguageBadge } from "./src/plugins/expressive-code/language-badge.ts";
 import { AdmonitionComponent } from "./src/plugins/rehype-component-admonition.mjs";
@@ -32,17 +37,13 @@ import { iconifyOffline } from "./src/plugins/vite-iconify-offline.mjs";
 const site = process.env.SITE || "https://zjh.li";
 const base = process.env.SITE_BASE || process.env.BASE_PATH || "/";
 
-const PREFIXED_LOCALE_DIRS = new Set([
-	"zh-tw",
-	"en",
-	"ja",
-	"ko",
-	"es",
-	"th",
-	"vi",
-	"tr",
-	"id",
-]);
+const ALL_LOCALE_DIRS = new Set(ALL_PREFIXED_LOCALES);
+const ENABLED_ASTRO_LOCALES = supportedLanguages.map((entry) =>
+	entry.urlPrefix || "zh-cn",
+);
+const SITEMAP_LOCALES = Object.fromEntries(
+	supportedLanguages.map((entry) => [entry.urlPrefix || "zh-cn", entry.htmlLang]),
+);
 
 function collectExpiredPostPaths(postsDir = path.resolve("src/content/posts")) {
 	const entries = [];
@@ -52,7 +53,7 @@ function collectExpiredPostPaths(postsDir = path.resolve("src/content/posts")) {
 			const full = path.join(dir, item.name);
 			if (item.isDirectory()) {
 				// Skip locale translation directories when collecting canonical root posts.
-				if (!prefix && PREFIXED_LOCALE_DIRS.has(item.name.toLowerCase())) continue;
+				if (!prefix && ALL_LOCALE_DIRS.has(item.name.toLowerCase())) continue;
 				walk(full, prefix ? `${prefix}/${item.name}` : item.name);
 			} else if (/\.mdx?$/i.test(item.name)) {
 				const raw = readFileSync(full, "utf8");
@@ -94,7 +95,7 @@ function collectExpiredPostPaths(postsDir = path.resolve("src/content/posts")) {
 				? `${entry.id}-old`
 				: entry.id;
 		excluded.add(`${basePrefix}/posts/${slug}/`);
-		for (const loc of PREFIXED_LOCALE_DIRS) {
+		for (const loc of PREFIXED_LOCALES) {
 			excluded.add(`${basePrefix}/${loc}/posts/${slug}/`);
 		}
 	}
@@ -110,7 +111,7 @@ export default defineConfig({
 	trailingSlash: "always",
 	i18n: {
 		defaultLocale: "zh-cn",
-		locales: ["zh-cn", "zh-tw", "en", "ja", "ko", "es", "th", "vi", "tr", "id"],
+		locales: ENABLED_ASTRO_LOCALES,
 		routing: {
 			prefixDefaultLocale: false,
 		},
@@ -122,6 +123,10 @@ export default defineConfig({
 	},
 	integrations: [
 		sitemap({
+			i18n: {
+				defaultLocale: "zh-cn",
+				locales: SITEMAP_LOCALES,
+			},
 			filter: (page) => {
 				const pathname = decodeURIComponent(new URL(page).pathname);
 				const normalized = pathname.endsWith("/") ? pathname : `${pathname}/`;

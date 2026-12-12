@@ -1,4 +1,6 @@
-export const supportedLanguages = [
+import { i18nConfig } from "../config";
+
+export const ALL_SUPPORTED_LANGUAGES = [
 	{ code: "zh_CN", urlPrefix: "", htmlLang: "zh-CN", label: "简体中文" },
 	{ code: "zh_TW", urlPrefix: "zh-tw", htmlLang: "zh-TW", label: "繁體中文" },
 	{ code: "en", urlPrefix: "en", htmlLang: "en", label: "English" },
@@ -11,11 +13,36 @@ export const supportedLanguages = [
 	{ code: "id", urlPrefix: "id", htmlLang: "id", label: "Indonesia" },
 ] as const;
 
-export type LocaleEntry = (typeof supportedLanguages)[number];
+export type LocaleEntry = (typeof ALL_SUPPORTED_LANGUAGES)[number];
 export type SupportedLanguage = LocaleEntry["code"];
 export type PrefixedLocale = Exclude<LocaleEntry["urlPrefix"], "">;
 
 export const DEFAULT_LOCALE: SupportedLanguage = "zh_CN";
+
+export const ALL_PREFIXED_LOCALES: PrefixedLocale[] = ALL_SUPPORTED_LANGUAGES
+	.map((l) => l.urlPrefix)
+	.filter((prefix): prefix is PrefixedLocale => prefix !== "");
+
+const ALL_PREFIXED_LOCALE_SET = new Set<string>(ALL_PREFIXED_LOCALES);
+
+const disabledSet = new Set(
+	(i18nConfig?.disabled ?? [])
+		.map((item) => item.trim().replace("_", "-").toLowerCase())
+		.filter(Boolean),
+);
+
+function isEntryDisabled(entry: LocaleEntry): boolean {
+	if (entry.code === DEFAULT_LOCALE) return false;
+	return (
+		disabledSet.has(entry.code.toLowerCase()) ||
+		disabledSet.has(entry.code.replace("_", "-").toLowerCase()) ||
+		disabledSet.has(entry.urlPrefix.toLowerCase()) ||
+		disabledSet.has(entry.htmlLang.toLowerCase())
+	);
+}
+
+export const supportedLanguages: readonly LocaleEntry[] =
+	ALL_SUPPORTED_LANGUAGES.filter((entry) => !isEntryDisabled(entry));
 
 export const PREFIXED_LOCALES: PrefixedLocale[] = supportedLanguages
 	.map((l) => l.urlPrefix)
@@ -45,6 +72,14 @@ export function isSupportedLanguage(
 
 export function isPrefixedLocale(value: string): value is PrefixedLocale {
 	return PREFIXED_LOCALE_SET.has(value.toLowerCase());
+}
+
+/**
+ * Checks whether a directory name matches any known locale translation folder
+ * (including disabled ones) so disabled translations never leak into default posts.
+ */
+export function isKnownLocalePrefix(value: string): boolean {
+	return ALL_PREFIXED_LOCALE_SET.has(value.toLowerCase());
 }
 
 export function getLocaleEntry(lang: SupportedLanguage): LocaleEntry {
@@ -109,7 +144,7 @@ export function localizePathname(
 }
 
 /**
- * Static path params for `[...locale]/...` routes covering default (undefined) + all 9 prefixed locales.
+ * Static path params for `[...locale]/...` routes covering default (undefined) + all enabled prefixed locales.
  */
 export function getAllLocaleRestParams(): Array<{
 	params: { locale: string | undefined };
@@ -122,7 +157,7 @@ export function getAllLocaleRestParams(): Array<{
 }
 
 /**
- * Static path params for `[locale]/...` routes covering only the 9 prefixed locales.
+ * Static path params for `[locale]/...` routes covering only enabled prefixed locales.
  */
 export function getPrefixedLocaleParams(): Array<{
 	params: { locale: PrefixedLocale };

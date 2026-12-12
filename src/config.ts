@@ -11,6 +11,7 @@ import type {
 	FilesConfig as FilesConfigType,
 	FollowsConfig as FollowsConfigType,
 	FriendLink,
+	I18nConfig,
 	LicenseConfig,
 	LinksPageConfig as LinksPageConfigType,
 	MomentsConfig as MomentsConfigType,
@@ -54,6 +55,12 @@ export const siteConfig: SiteConfig = {
 		//   sizes: '32x32',              // (Optional) Size of the favicon, set only if you have favicons of different sizes
 		// }
 	],
+};
+
+// 禁用指定语言（填写语言代码如 "th"、"zh_TW" 或 URL 前缀如 "zh-tw"，默认语言 zh_CN 不可禁用）。
+// 被禁用的语言不会生成静态页面、不会出现在语言切换器、hreflang 与 sitemap.xml 中。
+export const i18nConfig: I18nConfig = {
+	disabled: ["es", "th", "vi", "tr", "id"],
 };
 
 // 两种统计可独立开启；关闭或缺少必要参数时不加载对应脚本。
