@@ -12,7 +12,9 @@ export interface SiteStats {
 	lastUpdatedAt: Date;
 }
 
-export async function getSiteStats(): Promise<SiteStats> {
+let siteStatsPromise: Promise<SiteStats> | null = null;
+
+async function computeSiteStats(): Promise<SiteStats> {
 	const posts = await getCollection("posts", ({ id, data }) =>
 		!isTranslatedPostId(id) && (import.meta.env.PROD ? data.draft !== true : true),
 	);
@@ -37,6 +39,14 @@ export async function getSiteStats(): Promise<SiteStats> {
 	}
 
 	return { postCount: posts.length, wordCount, startedAt, lastUpdatedAt };
+}
+
+export function getSiteStats(): Promise<SiteStats> {
+	if (import.meta.env.DEV) {
+		return computeSiteStats();
+	}
+	siteStatsPromise ??= computeSiteStats();
+	return siteStatsPromise;
 }
 
 export function formatCompactNumber(value: number): string {

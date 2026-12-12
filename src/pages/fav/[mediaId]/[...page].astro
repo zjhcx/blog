@@ -17,8 +17,14 @@ export const getStaticPaths = (async ({ paginate }) => {
 	const { items: folders } = await getFavoriteFolders();
 	const paths = [];
 
-	for (const folder of folders) {
-		const result = await getFavoriteResources(String(folder.id));
+	const folderResults = await Promise.all(
+		folders.map(async (folder) => ({
+			folder,
+			result: await getFavoriteResources(String(folder.id)),
+		})),
+	);
+
+	for (const { folder, result } of folderResults) {
 		paths.push(
 			...paginate(result.items, {
 				pageSize: Math.max(FavoritesConfig.resourcesPageSize, 1),

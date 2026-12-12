@@ -34,14 +34,37 @@ export function getCategoryUrl(
 	return localeUrl(`/categories/${encodeURIComponent(category.trim())}/`, lang);
 }
 
+let allPostsPromise: Promise<CollectionEntry<"posts">[]> | null = null;
+const rawSortedPostsCache = new Map<
+	SupportedLanguage,
+	Promise<CollectionEntry<"posts">[]>
+>();
+const sortedPostsCache = new Map<
+	SupportedLanguage,
+	Promise<CollectionEntry<"posts">[]>
+>();
+const sortedPostsListCache = new Map<SupportedLanguage, Promise<PostForList[]>>();
+const tagListCache = new Map<SupportedLanguage, Promise<Tag[]>>();
+const categoryListCache = new Map<SupportedLanguage, Promise<Category[]>>();
+
+function loadAllPosts(): Promise<CollectionEntry<"posts">[]> {
+	if (import.meta.env.DEV) {
+		return getCollection("posts", ({ data }) =>
+			import.meta.env.PROD ? data.draft !== true : true,
+		);
+	}
+	allPostsPromise ??= getCollection("posts", ({ data }) =>
+		import.meta.env.PROD ? data.draft !== true : true,
+	);
+	return allPostsPromise;
+}
+
 // Retrieve posts for a given locale, preferring `src/content/posts/<locale>/<slug>`
 // when an AI-translated file exists and falling back to the original root post.
-async function getRawSortedPosts(
+async function computeRawSortedPosts(
 	lang: SupportedLanguage = DEFAULT_LOCALE,
 ): Promise<CollectionEntry<"posts">[]> {
-	const allBlogPosts = await getCollection("posts", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
-	});
+	const allBlogPosts = await loadAllPosts();
 
 	const rootPosts = allBlogPosts.filter((post) => !isTranslatedPostId(post.id));
 	const localePrefix = getLocalePrefix(lang);
@@ -97,23 +120,44 @@ async function getRawSortedPosts(
 	});
 }
 
-export async function getSortedPosts(
+function getRawSortedPosts(
 	lang: SupportedLanguage = DEFAULT_LOCALE,
 ): Promise<CollectionEntry<"posts">[]> {
-	const sorted = await getRawSortedPosts(lang);
-
-	for (let i = 1; i < sorted.length; i++) {
-		sorted[i].data.nextSlug =
-			sorted[i - 1].data.resolvedSlug || sorted[i - 1].id;
-		sorted[i].data.nextTitle = sorted[i - 1].data.title;
+	if (import.meta.env.DEV) return computeRawSortedPosts(lang);
+	let cached = rawSortedPostsCache.get(lang);
+	if (!cached) {
+		cached = computeRawSortedPosts(lang);
+		rawSortedPostsCache.set(lang, cached);
 	}
-	for (let i = 0; i < sorted.length - 1; i++) {
-		sorted[i].data.prevSlug =
-			sorted[i + 1].data.resolvedSlug || sorted[i + 1].id;
-		sorted[i].data.prevTitle = sorted[i + 1].data.title;
-	}
+	return cached;
+}
 
-	return sorted;
+export function getSortedPosts(
+	lang: SupportedLanguage = DEFAULT_LOCALE,
+): Promise<CollectionEntry<"posts">[]> {
+	const compute = async () => {
+		const sorted = await getRawSortedPosts(lang);
+
+		for (let i = 1; i < sorted.length; i++) {
+			sorted[i].data.nextSlug =
+				sorted[i - 1].data.resolvedSlug || sorted[i - 1].id;
+			sorted[i].data.nextTitle = sorted[i - 1].data.title;
+		}
+		for (let i = 0; i < sorted.length - 1; i++) {
+			sorted[i].data.prevSlug =
+				sorted[i + 1].data.resolvedSlug || sorted[i + 1].id;
+			sorted[i].data.prevTitle = sorted[i + 1].data.title;
+		}
+
+		return sorted;
+	};
+	if (import.meta.env.DEV) return compute();
+	let cached = sortedPostsCache.get(lang);
+	if (!cached) {
+		cached = compute();
+		sortedPostsCache.set(lang, cached);
+	}
+	return cached;
 }
 
 export type PostForList = {
@@ -121,15 +165,23 @@ export type PostForList = {
 	data: CollectionEntry<"posts">["data"];
 };
 
-export async function getSortedPostsList(
+export function getSortedPostsList(
 	lang: SupportedLanguage = DEFAULT_LOCALE,
 ): Promise<PostForList[]> {
-	const sortedFullPosts = await getRawSortedPosts(lang);
-
-	return sortedFullPosts.map((post) => ({
-		slug: post.data.resolvedSlug || post.id,
-		data: post.data,
-	}));
+	const compute = async () => {
+		const sortedFullPosts = await getRawSortedPosts(lang);
+		return sortedFullPosts.map((post) => ({
+			slug: post.data.resolvedSlug || post.id,
+			data: post.data,
+		}));
+	};
+	if (import.meta.env.DEV) return compute();
+	let cached = sortedPostsListCache.get(lang);
+	if (!cached) {
+		cached = compute();
+		sortedPostsListCache.set(lang, cached);
+	}
+	return cached;
 }
 
 export type Tag = {
@@ -137,24 +189,33 @@ export type Tag = {
 	count: number;
 };
 
-export async function getTagList(
+export function getTagList(
 	lang: SupportedLanguage = DEFAULT_LOCALE,
 ): Promise<Tag[]> {
-	const allBlogPosts = await getRawSortedPosts(lang);
+	const compute = async () => {
+		const allBlogPosts = await getRawSortedPosts(lang);
 
-	const countMap: { [key: string]: number } = {};
-	allBlogPosts.forEach((post: { data: { tags: string[] } }) => {
-		post.data.tags.forEach((tag: string) => {
-			if (!countMap[tag]) countMap[tag] = 0;
-			countMap[tag]++;
+		const countMap: { [key: string]: number } = {};
+		allBlogPosts.forEach((post: { data: { tags: string[] } }) => {
+			post.data.tags.forEach((tag: string) => {
+				if (!countMap[tag]) countMap[tag] = 0;
+				countMap[tag]++;
+			});
 		});
-	});
 
-	const keys: string[] = Object.keys(countMap).sort((a, b) => {
-		return a.toLowerCase().localeCompare(b.toLowerCase());
-	});
+		const keys: string[] = Object.keys(countMap).sort((a, b) => {
+			return a.toLowerCase().localeCompare(b.toLowerCase());
+		});
 
-	return keys.map((key) => ({ name: key, count: countMap[key] }));
+		return keys.map((key) => ({ name: key, count: countMap[key] }));
+	};
+	if (import.meta.env.DEV) return compute();
+	let cached = tagListCache.get(lang);
+	if (!cached) {
+		cached = compute();
+		tagListCache.set(lang, cached);
+	}
+	return cached;
 }
 
 export type Category = {
@@ -163,37 +224,46 @@ export type Category = {
 	url: string;
 };
 
-export async function getCategoryList(
+export function getCategoryList(
 	lang: SupportedLanguage = DEFAULT_LOCALE,
 ): Promise<Category[]> {
-	const allBlogPosts = await getRawSortedPosts(lang);
-	const count: { [key: string]: number } = {};
-	allBlogPosts.forEach((post: { data: { category: string | null } }) => {
-		if (!post.data.category) {
-			const ucKey = i18n(I18nKey.uncategorized, lang);
-			count[ucKey] = count[ucKey] ? count[ucKey] + 1 : 1;
-			return;
-		}
+	const compute = async () => {
+		const allBlogPosts = await getRawSortedPosts(lang);
+		const count: { [key: string]: number } = {};
+		allBlogPosts.forEach((post: { data: { category: string | null } }) => {
+			if (!post.data.category) {
+				const ucKey = i18n(I18nKey.uncategorized, lang);
+				count[ucKey] = count[ucKey] ? count[ucKey] + 1 : 1;
+				return;
+			}
 
-		const categoryName =
-			typeof post.data.category === "string"
-				? post.data.category.trim()
-				: String(post.data.category).trim();
+			const categoryName =
+				typeof post.data.category === "string"
+					? post.data.category.trim()
+					: String(post.data.category).trim();
 
-		count[categoryName] = count[categoryName] ? count[categoryName] + 1 : 1;
-	});
-
-	const lst = Object.keys(count).sort((a, b) => {
-		return a.toLowerCase().localeCompare(b.toLowerCase());
-	});
-
-	const ret: Category[] = [];
-	for (const c of lst) {
-		ret.push({
-			name: c,
-			count: count[c],
-			url: getCategoryUrl(c, lang),
+			count[categoryName] = count[categoryName] ? count[categoryName] + 1 : 1;
 		});
+
+		const lst = Object.keys(count).sort((a, b) => {
+			return a.toLowerCase().localeCompare(b.toLowerCase());
+		});
+
+		const ret: Category[] = [];
+		for (const c of lst) {
+			ret.push({
+				name: c,
+				count: count[c],
+				url: getCategoryUrl(c, lang),
+			});
+		}
+		return ret;
+	};
+	if (import.meta.env.DEV) return compute();
+	let cached = categoryListCache.get(lang);
+	if (!cached) {
+		cached = compute();
+		categoryListCache.set(lang, cached);
 	}
-	return ret;
+	return cached;
 }
