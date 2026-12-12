@@ -13,8 +13,24 @@ function joinUrl(...parts: string[]): string {
 	return joined.replace(/\/+/g, "/");
 }
 
+export function getPostSlug(slug: string, expired = false): string {
+	if (!expired) return slug;
+	return slug.endsWith("-old") ? slug : `${slug}-old`;
+}
+
 export function getPostUrlBySlug(slug: string): string {
 	return url(`/posts/${slug}/`);
+}
+
+export function resolveNewPostUrl(target: string): string {
+	const trimmed = target.trim();
+	if (!trimmed) return "";
+	if (/^https?:\/\//i.test(trimmed)) return trimmed;
+	if (trimmed.startsWith("/")) return url(trimmed);
+	const cleanSlug = trimmed
+		.replace(/^posts\//i, "")
+		.replace(/^\/+|\/+$/g, "");
+	return getPostUrlBySlug(cleanSlug);
 }
 
 export function getNovelUrl(slug: string): string {

@@ -260,4 +260,7 @@ export const id: Translation = {
 	[Key.totalWords]: "total kata",
 	[Key.chapterCount]: "bab",
 	[Key.chaptersCount]: "bab",
+	[Key.postExpired]: "Kedaluwarsa",
+	[Key.postExpiredNotice]: "Konten artikel ini sudah usang dan mungkin tidak lagi berlaku.",
+	[Key.postExpiredJumpNew]: "Buka artikel baru",
 };

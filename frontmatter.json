@@ -57,6 +57,16 @@
           "type": "boolean"
         },
         {
+          "title": "expired",
+          "name": "expired",
+          "type": "boolean"
+        },
+        {
+          "title": "new",
+          "name": "new",
+          "type": "string"
+        },
+        {
           "title": "language",
           "name": "language",
           "type": "string"

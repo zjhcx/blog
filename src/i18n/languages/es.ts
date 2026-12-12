@@ -263,4 +263,7 @@ export const es: Translation = {
 	[Key.totalWords]: "palabras totales",
 	[Key.chapterCount]: "capítulo",
 	[Key.chaptersCount]: "capítulos",
+	[Key.postExpired]: "Desactualizado",
+	[Key.postExpiredNotice]: "Este artículo está desactualizado y puede que ya no aplique.",
+	[Key.postExpiredJumpNew]: "Ir al artículo nuevo",
 };

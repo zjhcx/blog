@@ -36,6 +36,7 @@ interface Props {
 	openGraphImage?: string;
 	openGraphImageBasePath?: string;
 	openGraphArticle?: OpenGraphArticle;
+	noindex?: boolean;
 }
 
 let {
@@ -47,6 +48,7 @@ let {
 	openGraphImage,
 	openGraphImageBasePath,
 	openGraphArticle,
+	noindex = false,
 } = Astro.props;
 
 // apply a class to the body element to decide the height of the banner, only used for initial page load
@@ -156,6 +158,7 @@ const umamiWebsiteId = analyticsConfig.umami.websiteId.trim();
 
 		<meta name="description" content={metaDescription}>
 		<meta name="author" content={profileConfig.name}>
+		{noindex && <meta name="robots" content="noindex, nofollow" />}
 		<link rel="canonical" href={canonicalUrl.href} />
 		<OpenGraph
 			title={title || pageTitle}

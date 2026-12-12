@@ -21,6 +21,7 @@ interface Props {
 	image: string;
 	description: string;
 	draft: boolean;
+	expired?: boolean;
 	style: string;
 }
 const {
@@ -33,6 +34,7 @@ const {
 	category,
 	image,
 	description,
+	expired = false,
 	style,
 } = Astro.props;
 const className = Astro.props.class;
@@ -53,6 +55,14 @@ const { remarkPluginFrontmatter } = await render(entry);
         before:absolute before:top-[35px] before:left-[18px] before:hidden md:before:block
         ">
             {title}
+            {expired && (
+                <span
+                    data-i18n-key={I18nKey.postExpired}
+                    class="inline-flex items-center align-middle ml-2 px-2 py-0.5 text-xs font-semibold rounded-md bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30"
+                >
+                    {i18n(I18nKey.postExpired)}
+                </span>
+            )}
             <Icon class="inline text-[2rem] text-[var(--primary)] md:hidden translate-y-0.5 absolute" name="material-symbols:chevron-right-rounded" ></Icon>
             <Icon class="text-[var(--primary)] text-[2rem] transition hidden md:inline absolute translate-y-0.5 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0" name="material-symbols:chevron-right-rounded"></Icon>
         </a>

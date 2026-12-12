@@ -1,10 +1,9 @@
 import { getSortedPosts } from "@utils/content-utils";
-import { url } from "@utils/url-utils";
 import type { APIContext } from "astro";
 import MarkdownIt from "markdown-it";
 import sanitizeHtml from "sanitize-html";
 import { siteConfig } from "@/config";
-import { absoluteUrl } from "@/utils/url-utils";
+import { absoluteUrl, getPostSlug, url } from "@/utils/url-utils";
 
 const parser = new MarkdownIt();
 
@@ -42,7 +41,8 @@ export async function GET(context: APIContext) {
 			const renderedContent = sanitizeHtml(parser.render(cleanedContent), {
 				allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img"]),
 			});
-			const link = absoluteUrl(`/posts/${post.id}/`, context.site ?? undefined);
+			const postSlug = getPostSlug(post.id, post.data.expired);
+			const link = absoluteUrl(`/posts/${postSlug}/`, context.site ?? undefined);
 			const description = escapeXml(post.data.description || "");
 			const title = escapeXml(post.data.title);
 

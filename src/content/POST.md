@@ -2,9 +2,13 @@
 title:
 published:
 updated:
-tags:
 description:
+image:
+tags: []
 category:
 draft: false
-image:
+lang:
+expired: false
+new:
+aliases:
 ---

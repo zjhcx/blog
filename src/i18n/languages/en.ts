@@ -259,4 +259,7 @@ export const en: Translation = {
 	[Key.totalWords]: "total words",
 	[Key.chapterCount]: "chapter",
 	[Key.chaptersCount]: "chapters",
+	[Key.postExpired]: "Expired",
+	[Key.postExpiredNotice]: "This post is outdated and may no longer apply.",
+	[Key.postExpiredJumpNew]: "Go to new post",
 };

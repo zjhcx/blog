@@ -255,4 +255,7 @@ export const zh_TW: Translation = {
 	[Key.totalWords]: "總字數",
 	[Key.chapterCount]: "章",
 	[Key.chaptersCount]: "章",
+	[Key.postExpired]: "已過期",
+	[Key.postExpiredNotice]: "本文內容已過期，可能不再適用。",
+	[Key.postExpiredJumpNew]: "前往新文章",
 };

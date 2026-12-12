@@ -258,4 +258,7 @@ export const tr: Translation = {
 	[Key.totalWords]: "toplam kelime",
 	[Key.chapterCount]: "bölüm",
 	[Key.chaptersCount]: "bölüm",
+	[Key.postExpired]: "Süresi doldu",
+	[Key.postExpiredNotice]: "Bu yazının içeriği güncelliğini yitirmiş olabilir.",
+	[Key.postExpiredJumpNew]: "Yeni yazıya git",
 };

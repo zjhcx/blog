@@ -251,6 +251,9 @@ enum I18nKey {
 	totalWords = "totalWords",
 	chapterCount = "chapterCount",
 	chaptersCount = "chaptersCount",
+	postExpired = "postExpired",
+	postExpiredNotice = "postExpiredNotice",
+	postExpiredJumpNew = "postExpiredJumpNew",
 }
 
 export default I18nKey;

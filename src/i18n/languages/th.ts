@@ -256,4 +256,7 @@ export const th: Translation = {
 	[Key.totalWords]: "คำทั้งหมด",
 	[Key.chapterCount]: "บท",
 	[Key.chaptersCount]: "บท",
+	[Key.postExpired]: "หมดอายุแล้ว",
+	[Key.postExpiredNotice]: "เนื้อหาบทความนี้ล้าสมัยแล้วและอาจใช้ไม่ได้ในปัจจุบัน",
+	[Key.postExpiredJumpNew]: "ไปยังบทความใหม่",
 };

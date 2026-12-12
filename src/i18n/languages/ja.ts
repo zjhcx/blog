@@ -261,4 +261,7 @@ export const ja: Translation = {
 	[Key.totalWords]: "総文字数",
 	[Key.chapterCount]: "章",
 	[Key.chaptersCount]: "章",
+	[Key.postExpired]: "期限切れ",
+	[Key.postExpiredNotice]: "この記事の内容は古くなっており、現在は適用されない可能性があります。",
+	[Key.postExpiredJumpNew]: "新しい記事へ",
 };

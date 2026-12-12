@@ -26,6 +26,7 @@ interface Props {
 	openGraphImageBasePath?: string;
 	openGraphArticle?: OpenGraphArticle;
 	headings?: MarkdownHeading[];
+	noindex?: boolean;
 }
 
 const {
@@ -38,6 +39,7 @@ const {
 	openGraphImageBasePath,
 	openGraphArticle,
 	headings = [],
+	noindex = false,
 } = Astro.props;
 const hasBannerCredit =
 	siteConfig.banner.enable && siteConfig.banner.credit.enable;
@@ -48,7 +50,7 @@ const mainPanelTop = siteConfig.banner.enable
 	: "5.5rem";
 ---
 
-<Layout title={title} banner={banner} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} openGraphImage={openGraphImage} openGraphImageBasePath={openGraphImageBasePath} openGraphArticle={openGraphArticle}>
+<Layout title={title} banner={banner} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} openGraphImage={openGraphImage} openGraphImageBasePath={openGraphImageBasePath} openGraphArticle={openGraphArticle} noindex={noindex}>
 
 <!-- Navbar -->
 <slot slot="head" name="head"></slot>

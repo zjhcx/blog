@@ -260,4 +260,7 @@ export const vi: Translation = {
 	[Key.totalWords]: "tổng số từ",
 	[Key.chapterCount]: "chương",
 	[Key.chaptersCount]: "chương",
+	[Key.postExpired]: "Đã hết hạn",
+	[Key.postExpiredNotice]: "Nội dung bài viết này đã cũ và có thể không còn phù hợp.",
+	[Key.postExpiredJumpNew]: "Đi tới bài viết mới",
 };

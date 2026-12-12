@@ -54,6 +54,14 @@ function formatDate(date: Date): string {
 						</div>
 						<div class="w-[70%] overflow-hidden overflow-ellipsis whitespace-nowrap pr-8 text-left font-bold text-75 transition-all group-hover:translate-x-1 group-hover:text-[var(--primary)] md:w-[65%] md:max-w-[65%]">
 							{post.data.title}
+							{post.data.expired && (
+								<span
+									data-i18n-key={I18nKey.postExpired}
+									class="inline-flex items-center align-middle ml-1.5 px-1.5 py-0.5 text-xs font-semibold rounded bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30"
+								>
+									{i18n(I18nKey.postExpired)}
+								</span>
+							)}
 						</div>
 						<div class="hidden overflow-hidden overflow-ellipsis whitespace-nowrap text-left text-sm text-30 transition md:block md:w-[15%]">
 							{post.data.tags.map((tag) => `#${tag}`).join(" ")}

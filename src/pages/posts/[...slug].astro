@@ -11,7 +11,7 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedPosts } from "@utils/content-utils";
-import { getDir, getPostUrlBySlug } from "@utils/url-utils";
+import { getDir, getPostSlug, getPostUrlBySlug, resolveNewPostUrl } from "@utils/url-utils";
 import { Icon } from "astro-icon/components";
 import { licenseConfig } from "src/config";
 import viewCounts from "@/data/views.json";
@@ -23,12 +23,15 @@ import { formatDateToYYYYMMDD } from "../../utils/date-utils";
 export async function getStaticPaths() {
 	const blogEntries = await getSortedPosts();
 	return blogEntries.map((entry) => ({
-		params: { slug: entry.id },
+		params: { slug: getPostSlug(entry.id, entry.data.expired) },
 		props: { entry },
 	}));
 }
 
 const { entry } = Astro.props;
+const isExpired = Boolean(entry.data.expired);
+const newPostUrl = entry.data.new ? resolveNewPostUrl(entry.data.new) : "";
+const isExternalNewPost = /^https?:\/\//i.test(newPostUrl);
 const initialViewCount = (viewCounts as Record<string, number>)[entry.id];
 const { Content, headings, remarkPluginFrontmatter } = await render(entry);
 
@@ -69,6 +72,7 @@ const jsonLd = {
 		tags: entry.data.tags,
 	}}
 	headings={headings}
+	noindex={isExpired}
 >
     <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")}></script>
     <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative mb-4">
@@ -112,6 +116,14 @@ const jsonLd = {
                     before:absolute before:top-[0.75rem] before:left-[-1.125rem]
                 ">
                     {entry.data.title}
+                    {isExpired && (
+                        <span
+                            data-i18n-key={I18nKey.postExpired}
+                            class="inline-flex items-center align-middle ml-2 px-2.5 py-0.5 text-sm font-semibold rounded-md bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30"
+                        >
+                            {i18n(I18nKey.postExpired)}
+                        </span>
+                    )}
                 </div>
             </div>
 
@@ -136,10 +148,66 @@ const jsonLd = {
 
             <AISummary slug={entry.id} filePath={entry.filePath} lang={entry.data.lang} />
 
+            {isExpired && newPostUrl && (
+                <div class="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 onload-animation">
+                    <div class="flex items-center gap-2 text-sm text-red-700 dark:text-red-300">
+                        <span
+                            data-i18n-key={I18nKey.postExpired}
+                            class="inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded bg-red-500/20 text-red-700 dark:text-red-300"
+                        >
+                            {i18n(I18nKey.postExpired)}
+                        </span>
+                        <span data-i18n-key={I18nKey.postExpiredNotice}>
+                            {i18n(I18nKey.postExpiredNotice)}
+                        </span>
+                    </div>
+                    <a
+                        href={newPostUrl}
+                        target={isExternalNewPost ? "_blank" : undefined}
+                        rel={isExternalNewPost ? "noopener noreferrer" : undefined}
+                        class="inline-flex items-center gap-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-3 py-1.5 transition active:scale-95"
+                    >
+                        <span data-i18n-key={I18nKey.postExpiredJumpNew}>
+                            {i18n(I18nKey.postExpiredJumpNew)}
+                        </span>
+                        <Icon name="material-symbols:arrow-forward-rounded" class="text-base" />
+                    </a>
+                </div>
+            )}
+
             <Markdown class="mb-6 markdown-content onload-animation">
                 <Content />
             </Markdown>
             <MarkdownEnhancements />
+
+            {isExpired && (
+                <div class="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 onload-animation">
+                    <div class="flex items-center gap-2 text-sm text-red-700 dark:text-red-300">
+                        <span
+                            data-i18n-key={I18nKey.postExpired}
+                            class="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-md bg-red-600 text-white"
+                        >
+                            {i18n(I18nKey.postExpired)}
+                        </span>
+                        <span data-i18n-key={I18nKey.postExpiredNotice}>
+                            {i18n(I18nKey.postExpiredNotice)}
+                        </span>
+                    </div>
+                    {newPostUrl && (
+                        <a
+                            href={newPostUrl}
+                            target={isExternalNewPost ? "_blank" : undefined}
+                            rel={isExternalNewPost ? "noopener noreferrer" : undefined}
+                            class="inline-flex items-center gap-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-3 py-1.5 transition active:scale-95"
+                        >
+                            <span data-i18n-key={I18nKey.postExpiredJumpNew}>
+                                {i18n(I18nKey.postExpiredJumpNew)}
+                            </span>
+                            <Icon name="material-symbols:arrow-forward-rounded" class="text-base" />
+                        </a>
+                    )}
+                </div>
+            )}
 
             {licenseConfig.enable && <License title={entry.data.title} slug={entry.id} pubDate={entry.data.published} class="mb-6 rounded-[var(--radius-large)] license-container onload-animation"></License>}
 

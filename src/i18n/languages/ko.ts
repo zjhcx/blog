@@ -258,4 +258,7 @@ export const ko: Translation = {
 	[Key.totalWords]: "총 단어 수",
 	[Key.chapterCount]: "장",
 	[Key.chaptersCount]: "장",
+	[Key.postExpired]: "만료됨",
+	[Key.postExpiredNotice]: "이 글의 내용은 오래되어 더 이상 유효하지 않을 수 있습니다.",
+	[Key.postExpiredJumpNew]: "새 글로 이동",
 };

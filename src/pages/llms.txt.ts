@@ -3,14 +3,14 @@ import type { APIRoute } from "astro";
 import { siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
-import { absoluteUrl } from "@/utils/url-utils";
+import { absoluteUrl, getPostSlug } from "@/utils/url-utils";
 
 function inline(value: string): string {
 	return value.replace(/\s+/g, " ").trim().replace(/[\\`*_[\]<>]/g, "\\$&");
 }
 
 export const GET: APIRoute = async ({ site }) => {
-	const posts = await getCollection("posts", ({ data }) => !data.draft);
+	const posts = await getCollection("posts", ({ data }) => !data.draft && !data.expired);
 	posts.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
 	const link = (path: string) => absoluteUrl(path, site ?? undefined);
 	const lines = [
@@ -25,7 +25,8 @@ export const GET: APIRoute = async ({ site }) => {
 		"",
 		...posts.map((post) => {
 			const description = inline(post.data.description);
-			return `- [${inline(post.data.title)}](${link(`/posts/${post.id}/index.md`)})${description ? `: ${description}` : ""}`;
+			const postSlug = getPostSlug(post.id, post.data.expired);
+			return `- [${inline(post.data.title)}](${link(`/posts/${postSlug}/index.md`)})${description ? `: ${description}` : ""}`;
 		}),
 		"",
 	];

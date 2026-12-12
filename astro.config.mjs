@@ -41,7 +41,9 @@ export default defineConfig({
 		inlineStylesheets: "auto",
 	},
 	integrations: [
-		sitemap(),
+		sitemap({
+			filter: (page) => !/\/posts\/.+-old\/?$/.test(new URL(page).pathname),
+		}),
 		swup({
 			theme: false,
 			animationClass: "transition-swup-", // see https://swup.js.org/options/#animationselector
