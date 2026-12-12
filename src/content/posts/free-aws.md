@@ -3,6 +3,7 @@ published: 2026-10-08
 aliases:
   - free-aws
 title: 无需信用卡注册AWS
+description: 2026 年 10 月的 AWS 注册流程笔记，附注册页面、查找 EC2 和启动实例的控制台截图。
 ---
 
 最近看到的

@@ -24,7 +24,7 @@ function collectIconNames(srcDir) {
 	const byPrefix = new Map();
 	for (const file of listSvelteFiles(srcDir)) {
 		const code = readFileSync(file, "utf8");
-		if (!code.includes("@iconify/svelte")) continue;
+		if (!code.includes("iconify-offline")) continue;
 		for (const [, prefix, name] of code.matchAll(ICON_NAME)) {
 			if (!byPrefix.has(prefix)) byPrefix.set(prefix, new Set());
 			byPrefix.get(prefix).add(name);

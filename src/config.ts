@@ -24,7 +24,9 @@ import { LinkPreset } from "./types/config";
 
 export const siteConfig: SiteConfig = {
 	title: "Chenxi's Blog",
-	subtitle: "114514",
+	subtitle: "开源项目与自托管笔记",
+	description:
+		"Chenxi 的个人博客，记录开源项目、自托管服务和建站实践，包括 GitHub 工具、短链接、域名配置与 CDN 加速。",
 	lang: "zh_CN", // 语言代码, e.g. 'en', 'zh_CN', 'ja', etc.
 	themeColor: {
 		hue: 250, // Default hue for the theme color, from 0 to 360. e.g. red: 0, teal: 200, cyan: 250, pink: 345

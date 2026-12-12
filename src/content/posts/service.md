@@ -3,7 +3,7 @@ published: 2026-07-18
 aliases:
   - 服务
 title: 服务
-description: 本站提供的各种服务
+description: GoAPI 和 GitHub 卡片服务入口，以及如何替换链接来加速访问 GitHub 原始文件和用户上传的图片。
 ---
 # API
 地址：

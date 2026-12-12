@@ -16,7 +16,7 @@ export const GET: APIRoute = async ({ site }) => {
 	const lines = [
 		`# ${inline(siteConfig.title)}`,
 		"",
-		`> ${inline(siteConfig.subtitle || siteConfig.title)}`,
+		`> ${inline(siteConfig.description || siteConfig.subtitle || siteConfig.title)}`,
 		"",
 		`## ${i18n(I18nKey.archive)}`,
 		"",

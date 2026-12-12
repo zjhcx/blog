@@ -4,6 +4,7 @@ import type I18nKey from "@i18n/i18nKey";
 export type SiteConfig = {
 	title: string;
 	subtitle: string;
+	description?: string;
 
 	lang:
 		| "en"

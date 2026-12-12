@@ -35,6 +35,7 @@ const { Content, headings, remarkPluginFrontmatter } = await render(entry);
 const jsonLd = {
 	"@context": "https://schema.org",
 	"@type": "BlogPosting",
+	mainEntityOfPage: new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href,
 	headline: entry.data.title,
 	description: entry.data.description || entry.data.title,
 	keywords: entry.data.tags,
@@ -44,6 +45,9 @@ const jsonLd = {
 		url: Astro.site,
 	},
 	datePublished: formatDateToYYYYMMDD(entry.data.published),
+	dateModified: entry.data.updated
+		? formatDateToYYYYMMDD(entry.data.updated)
+		: undefined,
 	inLanguage: entry.data.lang
 		? entry.data.lang.replace("_", "-")
 		: siteConfig.lang.replace("_", "-"),

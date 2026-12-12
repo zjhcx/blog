@@ -1,8 +1,9 @@
-// Registers locally bundled icons for @iconify/svelte so no request is made to api.iconify.design.
-// Import this module (side effect only) in any Svelte component that uses `@iconify/svelte`.
-import { addCollection } from "@iconify/svelte";
+// Register and render with the same store, without the online API loader.
+import Icon, { addCollection } from "@iconify/svelte/dist/OfflineIcon.svelte";
 import collections from "virtual:iconify-offline";
 
 for (const collection of collections) {
 	addCollection(collection);
 }
+
+export default Icon;

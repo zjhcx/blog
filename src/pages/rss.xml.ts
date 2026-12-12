@@ -29,8 +29,10 @@ export async function GET(context: APIContext) {
 	const blog = await getSortedPosts();
 	const site = absoluteUrl("/", context.site ?? undefined);
 	const channelTitle = escapeXml(siteConfig.title);
-	const channelDescription = escapeXml(siteConfig.subtitle || "No description");
-	const channelLanguage = escapeXml(siteConfig.lang);
+	const channelDescription = escapeXml(
+		siteConfig.description || siteConfig.subtitle || siteConfig.title,
+	);
+	const channelLanguage = escapeXml(siteConfig.lang.replace("_", "-"));
 
 	const itemsXml = blog
 		.map((post) => {
