@@ -1,11 +1,18 @@
 ---
+import { getAllLocaleRestParams, getLocaleFromPath } from "@/i18n/locales";
 import FileBrowser from "@components/FileBrowser.svelte";
 import { FilesConfig } from "@/config";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
+
+export function getStaticPaths() {
+	return getAllLocaleRestParams();
+}
+
+const currentLang = getLocaleFromPath(Astro.url.pathname);
 ---
 
-<MainGridLayout title={i18n(I18nKey.files)} description={i18n(I18nKey.filesDescription)}>
+<MainGridLayout title={i18n(I18nKey.files, currentLang)} description={i18n(I18nKey.filesDescription, currentLang)}>
     <FileBrowser client:load enabled={FilesConfig.enable} apiBaseUrl={FilesConfig.apiBaseUrl} />
 </MainGridLayout>

@@ -2,6 +2,7 @@
 import { FavoritesConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
+import { getLocaleFromPath } from "@/i18n/locales";
 import {
 	type FavoriteFolder,
 	type FavoriteMedia,
@@ -18,20 +19,21 @@ interface Props {
 }
 
 const { folder, items, errorMessage = "" } = Astro.props;
+const currentLang = getLocaleFromPath(Astro.url.pathname);
 ---
 
 <div class="favorites-page favorites-page-root">
 	<section class="favorites-page-hero card-base">
-		<h1 class="favorites-page-title text-90">{folder?.title || i18n(I18nKey.favs)}</h1>
+		<h1 class="favorites-page-title text-90">{folder?.title || i18n(I18nKey.favs, currentLang)}</h1>
 		<p class="favorites-page-description text-50">
-			{folder?.intro || i18n(I18nKey.favsDescription)}
+			{folder?.intro || i18n(I18nKey.favsDescription, currentLang)}
 		</p>
 	</section>
 
 	{
 		!FavoritesConfig.enable && (
 			<section class="favorites-state card-base text-50" data-i18n-key={I18nKey.favsDisabled}>
-				{i18n(I18nKey.favsDisabled)}
+				{i18n(I18nKey.favsDisabled, currentLang)}
 			</section>
 		)
 	}
@@ -40,7 +42,7 @@ const { folder, items, errorMessage = "" } = Astro.props;
 		FavoritesConfig.enable && errorMessage && (
 			<section class="favorites-state card-base text-50">
 				<span data-i18n-key={I18nKey.favsLoadFailed}>
-					{i18n(I18nKey.favsLoadFailed)}
+					{i18n(I18nKey.favsLoadFailed, currentLang)}
 				</span>
 				{errorMessage}
 			</section>
@@ -50,7 +52,7 @@ const { folder, items, errorMessage = "" } = Astro.props;
 	{
 		FavoritesConfig.enable && !errorMessage && items.length === 0 && (
 			<section class="favorites-state card-base text-50" data-i18n-key={I18nKey.favResourcesEmpty}>
-				{i18n(I18nKey.favResourcesEmpty)}
+				{i18n(I18nKey.favResourcesEmpty, currentLang)}
 			</section>
 		)
 	}
@@ -91,17 +93,17 @@ const { folder, items, errorMessage = "" } = Astro.props;
 							<div class="fav-resource-meta text-50">
 								{media.upper?.name && (
 									<span>
-										{i18n(I18nKey.favsOwner)}: {media.upper.name}
+										{i18n(I18nKey.favsOwner, currentLang)}: {media.upper.name}
 									</span>
 								)}
 								<span>
-									{i18n(I18nKey.favStatPlay)}: {formatFavoriteCount(media.cnt_info?.play)}
+									{i18n(I18nKey.favStatPlay, currentLang)}: {formatFavoriteCount(media.cnt_info?.play)}
 								</span>
 								<span>
-									{i18n(I18nKey.favStatCollect)}: {formatFavoriteCount(media.cnt_info?.collect)}
+									{i18n(I18nKey.favStatCollect, currentLang)}: {formatFavoriteCount(media.cnt_info?.collect)}
 								</span>
 								<span>
-									{i18n(I18nKey.favStatDanmaku)}: {formatFavoriteCount(media.cnt_info?.danmaku)}
+									{i18n(I18nKey.favStatDanmaku, currentLang)}: {formatFavoriteCount(media.cnt_info?.danmaku)}
 								</span>
 							</div>
 						</div>

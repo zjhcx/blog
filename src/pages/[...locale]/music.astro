@@ -1,4 +1,5 @@
 ---
+import { getAllLocaleRestParams, getLocaleFromPath } from "@/i18n/locales";
 import MusicPlayer from "@components/MusicPlayer.svelte";
 import { MusicConfig } from "@/config";
 import I18nKey from "@i18n/i18nKey";
@@ -6,10 +7,16 @@ import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getMusicItems } from "@utils/music";
 
+export function getStaticPaths() {
+	return getAllLocaleRestParams();
+}
+
+const currentLang = getLocaleFromPath(Astro.url.pathname);
+
 const { items, errorMessage } = await getMusicItems();
 ---
 
-<MainGridLayout title={i18n(I18nKey.music)} description={i18n(I18nKey.musicDescription)}>
+<MainGridLayout title={i18n(I18nKey.music, currentLang)} description={i18n(I18nKey.musicDescription, currentLang)}>
 	<MusicPlayer
 		client:load
 		tracks={items}

@@ -3,6 +3,9 @@ import { Icon } from "astro-icon/components";
 import { BangumiConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
+import { getLocaleFromPath } from "@/i18n/locales";
+
+const currentLang = getLocaleFromPath(Astro.url.pathname);
 import type { BangumiItem } from "@/utils/bangumi";
 import "../styles/bangumi.css";
 
@@ -17,11 +20,11 @@ const pageDescriptionKey =
 	BangumiConfig.type === 2
 		? I18nKey.bangumiDramaDescription
 		: I18nKey.bangumiDescription;
-const pageTitle = i18n(pageTitleKey);
+const pageTitle = i18n(pageTitleKey, currentLang);
 const pageDescription =
 	BangumiConfig.type === 2
-		? i18n(I18nKey.bangumiDramaDescription)
-		: i18n(I18nKey.bangumiDescription);
+		? i18n(I18nKey.bangumiDramaDescription, currentLang)
+		: i18n(I18nKey.bangumiDescription, currentLang);
 
 const { items: bangumiList, errorMessage = "" } = Astro.props;
 
@@ -49,7 +52,7 @@ const getBangumiUrl = (item: BangumiItem) =>
 	{
 		!BangumiConfig.enable && (
 			<section class="bangumi-state card-base text-50" data-i18n-key={I18nKey.bangumiDisabled}>
-				{i18n(I18nKey.bangumiDisabled)}
+				{i18n(I18nKey.bangumiDisabled, currentLang)}
 			</section>
 		)
 	}
@@ -58,7 +61,7 @@ const getBangumiUrl = (item: BangumiItem) =>
 		BangumiConfig.enable && errorMessage && (
 			<section class="bangumi-state card-base text-50">
 				<span data-i18n-key={I18nKey.bangumiLoadFailed}>
-					{i18n(I18nKey.bangumiLoadFailed)}
+					{i18n(I18nKey.bangumiLoadFailed, currentLang)}
 				</span>
 				{errorMessage}
 			</section>
@@ -68,7 +71,7 @@ const getBangumiUrl = (item: BangumiItem) =>
 	{
 		BangumiConfig.enable && !errorMessage && bangumiList.length === 0 && (
 			<section class="bangumi-state card-base text-50" data-i18n-key={I18nKey.bangumiEmpty}>
-				{i18n(I18nKey.bangumiEmpty)}
+				{i18n(I18nKey.bangumiEmpty, currentLang)}
 			</section>
 		)
 	}
@@ -123,7 +126,7 @@ const getBangumiUrl = (item: BangumiItem) =>
 									<span>
 										{formatCount(item.stat.follow)}{" "}
 										<span data-i18n-key={I18nKey.bangumiFollow}>
-											{i18n(I18nKey.bangumiFollow)}
+											{i18n(I18nKey.bangumiFollow, currentLang)}
 										</span>
 									</span>
 								)}
@@ -131,7 +134,7 @@ const getBangumiUrl = (item: BangumiItem) =>
 									<span>
 										{formatCount(item.stat.view)}{" "}
 										<span data-i18n-key={I18nKey.bangumiPlay}>
-											{i18n(I18nKey.bangumiPlay)}
+											{i18n(I18nKey.bangumiPlay, currentLang)}
 										</span>
 									</span>
 								)}

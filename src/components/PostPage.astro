@@ -1,9 +1,11 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { getPostSlug, getPostUrlBySlug } from "@utils/url-utils";
+import { getLocaleFromPath } from "@i18n/locales";
+import { getPostUrlBySlug } from "@utils/url-utils";
 import PostCard from "./PostCard.astro";
 
 const { page } = Astro.props;
+const currentLang = getLocaleFromPath(Astro.url.pathname);
 
 let delay = 0;
 const interval = 50;
@@ -17,7 +19,7 @@ const interval = 50;
                 category={entry.data.category}
                 published={entry.data.published}
                 updated={entry.data.updated}
-                url={getPostUrlBySlug(getPostSlug(entry.id, entry.data.expired))}
+                url={getPostUrlBySlug(entry.data.resolvedSlug || entry.id, currentLang)}
                 image={entry.data.image}
                 description={entry.data.description}
                 draft={entry.data.draft}

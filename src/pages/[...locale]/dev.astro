@@ -1,4 +1,5 @@
 ---
+import { getAllLocaleRestParams, getLocaleFromPath } from "@/i18n/locales";
 import { execFileSync } from "node:child_process";
 import os from "node:os";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
@@ -6,8 +7,14 @@ import { Icon } from "astro-icon/components";
 import { siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
-import packageJson from "../../package.json";
-import packageLock from "../../package-lock.json";
+import packageJson from "../../../package.json";
+import packageLock from "../../../package-lock.json";
+
+export function getStaticPaths() {
+	return getAllLocaleRestParams();
+}
+
+const currentLang = getLocaleFromPath(Astro.url.pathname);
 
 type LockPackage = { version?: string };
 type Commit = {
@@ -71,64 +78,64 @@ const commitHash =
 	currentCommit?.hash ||
 	process.env.VERCEL_GIT_COMMIT_SHA ||
 	process.env.CF_PAGES_COMMIT_SHA ||
-	i18n(I18nKey.devUnavailable);
+	i18n(I18nKey.devUnavailable, currentLang);
 const commitMessage =
 	currentCommit?.message ||
 	process.env.VERCEL_GIT_COMMIT_MESSAGE ||
-	i18n(I18nKey.devUnavailable);
+	i18n(I18nKey.devUnavailable, currentLang);
 const totalMemory = `${(os.totalmem() / 1024 ** 3).toFixed(1)} GiB`;
 ---
 
-<MainGridLayout title={i18n(I18nKey.devTitle)} description={i18n(I18nKey.devDescription)}>
+<MainGridLayout title={i18n(I18nKey.devTitle, currentLang)} description={i18n(I18nKey.devDescription, currentLang)}>
 	<div class="dev-page text-90">
 		<header class="dev-hero card-base">
 			<div class="hero-icon"><Icon name="material-symbols:terminal-rounded" /></div>
 			<div>
-				<h1 class="text-90" data-i18n-key={I18nKey.devTitle}>{i18n(I18nKey.devTitle)}</h1>
-				<p class="text-50" data-i18n-key={I18nKey.devDescription}>{i18n(I18nKey.devDescription)}</p>
+				<h1 class="text-90" data-i18n-key={I18nKey.devTitle}>{i18n(I18nKey.devTitle, currentLang)}</h1>
+				<p class="text-50" data-i18n-key={I18nKey.devDescription}>{i18n(I18nKey.devDescription, currentLang)}</p>
 			</div>
 		</header>
 
 		<div class="summary-grid">
 			<section class="info-card card-base">
-				<h2><Icon name="material-symbols:deployed-code-outline-rounded" /><span class="section-title" data-i18n-key={I18nKey.devEnvironment}>{i18n(I18nKey.devEnvironment)}</span></h2>
+				<h2><Icon name="material-symbols:deployed-code-outline-rounded" /><span class="section-title" data-i18n-key={I18nKey.devEnvironment}>{i18n(I18nKey.devEnvironment, currentLang)}</span></h2>
 				<dl>
 					<div><dt>Node.js</dt><dd>{process.version}</dd></div>
-					<div><dt data-i18n-key={I18nKey.devPackageManager}>{i18n(I18nKey.devPackageManager)}</dt><dd>{packageManager}</dd></div>
+					<div><dt data-i18n-key={I18nKey.devPackageManager}>{i18n(I18nKey.devPackageManager, currentLang)}</dt><dd>{packageManager}</dd></div>
 					<div><dt>Astro</dt><dd>{lockPackages["node_modules/astro"]?.version ?? packageJson.dependencies.astro}</dd></div>
-					<div><dt data-i18n-key={I18nKey.devBuildTime}>{i18n(I18nKey.devBuildTime)}</dt><dd><time datetime={buildDate.toISOString()}>{buildTime}</time></dd></div>
+					<div><dt data-i18n-key={I18nKey.devBuildTime}>{i18n(I18nKey.devBuildTime, currentLang)}</dt><dd><time datetime={buildDate.toISOString()}>{buildTime}</time></dd></div>
 				</dl>
 			</section>
 
 			<section class="info-card card-base">
-				<h2><Icon name="material-symbols:memory-rounded" /><span class="section-title" data-i18n-key={I18nKey.devSystem}>{i18n(I18nKey.devSystem)}</span></h2>
+				<h2><Icon name="material-symbols:memory-rounded" /><span class="section-title" data-i18n-key={I18nKey.devSystem}>{i18n(I18nKey.devSystem, currentLang)}</span></h2>
 				<dl>
-					<div><dt data-i18n-key={I18nKey.devPlatform}>{i18n(I18nKey.devPlatform)}</dt><dd>{os.platform()}</dd></div>
-					<div><dt data-i18n-key={I18nKey.devArchitecture}>{i18n(I18nKey.devArchitecture)}</dt><dd>{os.arch()}</dd></div>
-					<div><dt data-i18n-key={I18nKey.devRelease}>{i18n(I18nKey.devRelease)}</dt><dd>{os.release()}</dd></div>
-					<div><dt data-i18n-key={I18nKey.devCpus}>{i18n(I18nKey.devCpus)}</dt><dd>{os.cpus().length}</dd></div>
-					<div><dt data-i18n-key={I18nKey.devMemory}>{i18n(I18nKey.devMemory)}</dt><dd>{totalMemory}</dd></div>
+					<div><dt data-i18n-key={I18nKey.devPlatform}>{i18n(I18nKey.devPlatform, currentLang)}</dt><dd>{os.platform()}</dd></div>
+					<div><dt data-i18n-key={I18nKey.devArchitecture}>{i18n(I18nKey.devArchitecture, currentLang)}</dt><dd>{os.arch()}</dd></div>
+					<div><dt data-i18n-key={I18nKey.devRelease}>{i18n(I18nKey.devRelease, currentLang)}</dt><dd>{os.release()}</dd></div>
+					<div><dt data-i18n-key={I18nKey.devCpus}>{i18n(I18nKey.devCpus, currentLang)}</dt><dd>{os.cpus().length}</dd></div>
+					<div><dt data-i18n-key={I18nKey.devMemory}>{i18n(I18nKey.devMemory, currentLang)}</dt><dd>{totalMemory}</dd></div>
 				</dl>
 			</section>
 		</div>
 
 		<section class="info-card version-card card-base">
-			<h2><Icon name="material-symbols:commit-rounded" /><span class="section-title" data-i18n-key={I18nKey.devVersion}>{i18n(I18nKey.devVersion)}</span></h2>
+			<h2><Icon name="material-symbols:commit-rounded" /><span class="section-title" data-i18n-key={I18nKey.devVersion}>{i18n(I18nKey.devVersion, currentLang)}</span></h2>
 			<dl>
-				<div><dt data-i18n-key={I18nKey.devCommitMessage}>{i18n(I18nKey.devCommitMessage)}</dt><dd>{commitMessage}</dd></div>
-				<div><dt data-i18n-key={I18nKey.devCommitHash}>{i18n(I18nKey.devCommitHash)}</dt><dd><code title={commitHash}>{commitHash}</code></dd></div>
+				<div><dt data-i18n-key={I18nKey.devCommitMessage}>{i18n(I18nKey.devCommitMessage, currentLang)}</dt><dd>{commitMessage}</dd></div>
+				<div><dt data-i18n-key={I18nKey.devCommitHash}>{i18n(I18nKey.devCommitHash, currentLang)}</dt><dd><code title={commitHash}>{commitHash}</code></dd></div>
 			</dl>
 		</section>
 
 		<section class="info-card dependencies-card card-base">
-			<h2><Icon name="material-symbols:account-tree-outline-rounded" /><span class="section-title" data-i18n-key={I18nKey.devDependencies}>{i18n(I18nKey.devDependencies)}</span><span class="section-count">{dependencyEntries.length}</span></h2>
+			<h2><Icon name="material-symbols:account-tree-outline-rounded" /><span class="section-title" data-i18n-key={I18nKey.devDependencies}>{i18n(I18nKey.devDependencies, currentLang)}</span><span class="section-count">{dependencyEntries.length}</span></h2>
 			<div class="dependency-list">
 				{dependencyEntries.map((dependency) => <div><code>{dependency.name}</code><span>{dependency.version}</span></div>)}
 			</div>
 		</section>
 
 		<section class="info-card logs-card card-base">
-			<h2><Icon name="material-symbols:history-rounded" /><span class="section-title" data-i18n-key={I18nKey.devLogs}>{i18n(I18nKey.devLogs)}</span><span class="section-count">{commits.length} <span data-i18n-key={I18nKey.devRecentCommits}>{i18n(I18nKey.devRecentCommits)}</span></span></h2>
+			<h2><Icon name="material-symbols:history-rounded" /><span class="section-title" data-i18n-key={I18nKey.devLogs}>{i18n(I18nKey.devLogs, currentLang)}</span><span class="section-count">{commits.length} <span data-i18n-key={I18nKey.devRecentCommits}>{i18n(I18nKey.devRecentCommits, currentLang)}</span></span></h2>
 			{commits.length > 0 ? (
 				<ol class="commit-list">
 					{commits.map((commit) => (
@@ -141,7 +148,7 @@ const totalMemory = `${(os.totalmem() / 1024 ** 3).toFixed(1)} GiB`;
 						</li>
 					))}
 				</ol>
-			) : <p class="empty text-50" data-i18n-key={I18nKey.devUnavailable}>{i18n(I18nKey.devUnavailable)}</p>}
+			) : <p class="empty text-50" data-i18n-key={I18nKey.devUnavailable}>{i18n(I18nKey.devUnavailable, currentLang)}</p>}
 		</section>
 	</div>
 </MainGridLayout>

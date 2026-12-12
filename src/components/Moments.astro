@@ -3,6 +3,7 @@ import { Icon } from "astro-icon/components";
 import { MomentsConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
+import { getLocaleFromPath } from "@/i18n/locales";
 import type { FeedResult, MomentItem } from "@/utils/moments";
 import "../styles/moments.css";
 
@@ -21,22 +22,23 @@ const formatDate = (date?: Date) => {
 };
 
 const { items: moments, errors = [] } = Astro.props;
+const currentLang = getLocaleFromPath(Astro.url.pathname);
 ---
 
 <div class="moments-page moments-page-root">
 	<section class="moments-page-hero card-base">
 		<h1 class="moments-page-title text-90" data-i18n-key={I18nKey.moments}>
-			{i18n(I18nKey.moments)}
+			{i18n(I18nKey.moments, currentLang)}
 		</h1>
 		<p class="moments-page-description text-50" data-i18n-key={I18nKey.momentsDescription}>
-			{i18n(I18nKey.momentsDescription)}
+			{i18n(I18nKey.momentsDescription, currentLang)}
 		</p>
 	</section>
 
 	{
 		!MomentsConfig.enable && (
 			<section class="moments-state card-base text-50" data-i18n-key={I18nKey.momentsDisabled}>
-				{i18n(I18nKey.momentsDisabled)}
+				{i18n(I18nKey.momentsDisabled, currentLang)}
 			</section>
 		)
 	}
@@ -45,7 +47,7 @@ const { items: moments, errors = [] } = Astro.props;
 		MomentsConfig.enable && MomentsConfig.sources.length === 0 && (
 			<section class="moments-state card-base text-50">
 				<span data-i18n-key={I18nKey.momentsNoSources}>
-					{i18n(I18nKey.momentsNoSources)}
+					{i18n(I18nKey.momentsNoSources, currentLang)}
 				</span>
 			</section>
 		)
@@ -58,7 +60,7 @@ const { items: moments, errors = [] } = Astro.props;
 					<p>
 						{result.source.name}{" "}
 						<span data-i18n-key={I18nKey.momentsLoadFailed}>
-							{i18n(I18nKey.momentsLoadFailed)}
+							{i18n(I18nKey.momentsLoadFailed, currentLang)}
 						</span>
 						{result.error}
 					</p>
@@ -72,7 +74,7 @@ const { items: moments, errors = [] } = Astro.props;
 			MomentsConfig.sources.length > 0 &&
 			moments.length === 0 && (
 				<section class="moments-state card-base text-50" data-i18n-key={I18nKey.momentsEmpty}>
-					{i18n(I18nKey.momentsEmpty)}
+					{i18n(I18nKey.momentsEmpty, currentLang)}
 				</section>
 			)
 	}
@@ -103,7 +105,7 @@ const { items: moments, errors = [] } = Astro.props;
 										formatDate(item.published)
 									) : (
 										<span data-i18n-key={I18nKey.momentsUnknownTime}>
-											{i18n(I18nKey.momentsUnknownTime)}
+											{i18n(I18nKey.momentsUnknownTime, currentLang)}
 										</span>
 									)}
 								</span>

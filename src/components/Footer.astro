@@ -1,10 +1,12 @@
 ---
 import { customHtmlConfig, profileConfig } from "../config";
 import I18nKey from "../i18n/i18nKey";
+import { getLocaleFromPath } from "../i18n/locales";
 import { i18n } from "../i18n/translation";
 import { getSiteStats } from "../utils/site-stats";
 import { url } from "../utils/url-utils";
 
+const currentLang = getLocaleFromPath(Astro.url.pathname);
 const currentYear = new Date().getFullYear();
 const stats = await getSiteStats();
 ---
@@ -12,18 +14,18 @@ const stats = await getSiteStats();
 <div class="card-base my-8 flex flex-col items-center justify-center px-6 py-6 text-center">
 	<div class="text-75 space-y-2 text-sm leading-6">
 		<p>
-			<span data-i18n-key={I18nKey.footerBuiltWith}>{i18n(I18nKey.footerBuiltWith)}</span>{" "}
+			<span>{i18n(I18nKey.footerBuiltWith, currentLang)}</span>{" "}
 			<a class="link font-medium text-[var(--primary)]" target="_blank" rel="noopener" href="https://astro.build">Astro</a>
 			<span aria-hidden="true"> · </span>
 			<a class="link font-medium text-[var(--primary)]" target="_blank" rel="noopener" href="https://github.com/saicaca/fuwari">Fuwari</a>
 		</p>
 		<p>
-			<span data-i18n-key={I18nKey.footerLicense}>{i18n(I18nKey.footerLicense)}</span>{" "}
+			<span>{i18n(I18nKey.footerLicense, currentLang)}</span>{" "}
 			<a class="link font-medium text-[var(--primary)]" target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
 		</p>
 		<p>&copy; {stats.startedAt.getFullYear()}–{currentYear} {profileConfig.name}</p>
-		<p class="font-semibold text-90" data-i18n-key={I18nKey.footerThanks}>{i18n(I18nKey.footerThanks)}</p>
-		<site-runtime class="text-50 block tabular-nums" data-start-time={stats.startedAt.toISOString()} data-day-label={i18n(I18nKey.days)} data-hour-label={i18n(I18nKey.hours)} data-minute-label={i18n(I18nKey.minutes)} data-second-label={i18n(I18nKey.seconds)}></site-runtime>
+		<p class="font-semibold text-90">{i18n(I18nKey.footerThanks, currentLang)}</p>
+		<site-runtime class="text-50 block tabular-nums" data-start-time={stats.startedAt.toISOString()} data-day-label={i18n(I18nKey.days, currentLang)} data-hour-label={i18n(I18nKey.hours, currentLang)} data-minute-label={i18n(I18nKey.minutes, currentLang)} data-second-label={i18n(I18nKey.seconds, currentLang)}></site-runtime>
 		<p class="flex flex-wrap justify-center gap-x-3">
 			<a class="link font-medium text-[var(--primary)]" href={url("rss.xml")}>RSS</a>
 			<a class="link font-medium text-[var(--primary)]" href={url("sitemap.xml")}>Sitemap</a>

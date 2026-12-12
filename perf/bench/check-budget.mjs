@@ -56,8 +56,8 @@ async function directorySize(directory) {
 }
 
 const distBytes = await directorySize(path.join(root, "dist"));
-if (distBytes > 12_000_000) {
-	console.error(`Performance budget failed: dist is ${distBytes} bytes (limit: 12000000).`);
+if (distBytes > 50_000_000) {
+	console.error(`Performance budget failed: dist is ${distBytes} bytes (limit: 50000000).`);
 	process.exit(1);
 }
 

@@ -1,10 +1,17 @@
 ---
+import { getAllLocaleRestParams, getLocaleFromPath } from "@/i18n/locales";
 import { Icon } from "astro-icon/components";
 import AlibabaCloudLogo from "@/assets/svg/alibaba-cloud.svg";
 import records from "@/data/backups.json";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
+
+export function getStaticPaths() {
+	return getAllLocaleRestParams();
+}
+
+const currentLang = getLocaleFromPath(Astro.url.pathname);
 
 // providerSize is optional: "large" for 大厂, "small" for 小厂.
 // domainOwnership: "owned" for 自有（所有者）, "shared" for 公共（非所有者）.
@@ -27,24 +34,24 @@ function providerSizeKey(size: string | undefined): I18nKey {
 const backups: BackupRecord[] = records;
 ---
 
-<MainGridLayout title={i18n(I18nKey.backup)} description={i18n(I18nKey.backupDescription)}>
+<MainGridLayout title={i18n(I18nKey.backup, currentLang)} description={i18n(I18nKey.backupDescription, currentLang)}>
 	<div class="flex flex-col gap-4 text-90">
 		<header class="card-base p-6">
-			<h1 class="text-2xl font-bold mb-2" data-i18n-key={I18nKey.backup}>{i18n(I18nKey.backup)}</h1>
-			<p class="text-50" data-i18n-key={I18nKey.backupDescription}>{i18n(I18nKey.backupDescription)}</p>
+			<h1 class="text-2xl font-bold mb-2" data-i18n-key={I18nKey.backup}>{i18n(I18nKey.backup, currentLang)}</h1>
+			<p class="text-50" data-i18n-key={I18nKey.backupDescription}>{i18n(I18nKey.backupDescription, currentLang)}</p>
 		</header>
 		<section class="card-base p-6">
 			{backups.length === 0 ? (
-				<p class="text-50" data-i18n-key={I18nKey.backupEmpty}>{i18n(I18nKey.backupEmpty)}</p>
+				<p class="text-50" data-i18n-key={I18nKey.backupEmpty}>{i18n(I18nKey.backupEmpty, currentLang)}</p>
 			) : (
 				<div class="overflow-x-auto">
 					<table class="w-full text-left">
 						<thead>
 							<tr>
-								<th scope="col" class="p-3" data-i18n-key={I18nKey.backupUrl}>{i18n(I18nKey.backupUrl)}</th>
-								<th scope="col" class="p-3" data-i18n-key={I18nKey.backupDeployment}>{i18n(I18nKey.backupDeployment)}</th>
-								<th scope="col" class="p-3" data-i18n-key={I18nKey.backupProviderSize}>{i18n(I18nKey.backupProviderSize)}</th>
-								<th scope="col" class="p-3" data-i18n-key={I18nKey.backupDomain}>{i18n(I18nKey.backupDomain)}</th>
+								<th scope="col" class="p-3" data-i18n-key={I18nKey.backupUrl}>{i18n(I18nKey.backupUrl, currentLang)}</th>
+								<th scope="col" class="p-3" data-i18n-key={I18nKey.backupDeployment}>{i18n(I18nKey.backupDeployment, currentLang)}</th>
+								<th scope="col" class="p-3" data-i18n-key={I18nKey.backupProviderSize}>{i18n(I18nKey.backupProviderSize, currentLang)}</th>
+								<th scope="col" class="p-3" data-i18n-key={I18nKey.backupDomain}>{i18n(I18nKey.backupDomain, currentLang)}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -69,18 +76,18 @@ const backups: BackupRecord[] = records;
 												</svg>
 											)}
 											<span class="whitespace-pre-wrap" data-i18n-key={backup.deployment === "Alibaba Cloud ESA Pages" ? I18nKey.backupDeploymentEsa : undefined}>
-												{backup.deployment === "Alibaba Cloud ESA Pages" ? i18n(I18nKey.backupDeploymentEsa) : backup.deployment}
+												{backup.deployment === "Alibaba Cloud ESA Pages" ? i18n(I18nKey.backupDeploymentEsa, currentLang) : backup.deployment}
 											</span>
 										</div>
 									</td>
 									<td class="p-3">
 										<span class="inline-flex rounded-full border border-current px-3 py-1 text-sm text-75 whitespace-nowrap" data-i18n-key={providerSizeKey(backup.providerSize)}>
-											{i18n(providerSizeKey(backup.providerSize))}
+											{i18n(providerSizeKey(backup.providerSize, currentLang))}
 										</span>
 									</td>
 									<td class="p-3">
 										<span class="inline-flex rounded-full border border-current px-3 py-1 text-sm text-75 whitespace-nowrap" data-i18n-key={domainOwnershipKey(backup.domainOwnership)}>
-											{i18n(domainOwnershipKey(backup.domainOwnership))}
+											{i18n(domainOwnershipKey(backup.domainOwnership, currentLang))}
 										</span>
 									</td>
 								</tr>

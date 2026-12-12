@@ -4,6 +4,9 @@ import authIconSvg from "@/assets/svg/auth-icon.svg?raw";
 import { FollowsConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
+import { getLocaleFromPath } from "@/i18n/locales";
+
+const currentLang = getLocaleFromPath(Astro.url.pathname);
 import { type FollowItem, getFollowUrl } from "@/utils/follows";
 import "../styles/follows.css";
 
@@ -15,7 +18,7 @@ interface Props {
 const { items: follows, errorMessage = "" } = Astro.props;
 
 const getVerifyText = (item: FollowItem) =>
-	item.official_verify?.desc || i18n(I18nKey.followsOfficial);
+	item.official_verify?.desc || i18n(I18nKey.followsOfficial, currentLang);
 const getVerifyType = (item: FollowItem) => item.official_verify?.type;
 const hasOfficialVerify = (item: FollowItem) =>
 	getVerifyType(item) === 0 || getVerifyType(item) === 1;
@@ -31,17 +34,17 @@ const hasVipLabel = (item: FollowItem) =>
 <div class="follows-page follows-page-root">
 	<section class="follows-page-hero card-base">
 		<h1 class="follows-page-title text-90" data-i18n-key={I18nKey.follows}>
-			{i18n(I18nKey.follows)}
+			{i18n(I18nKey.follows, currentLang)}
 		</h1>
 		<p class="follows-page-description text-50" data-i18n-key={I18nKey.followsDescription}>
-			{i18n(I18nKey.followsDescription)}
+			{i18n(I18nKey.followsDescription, currentLang)}
 		</p>
 	</section>
 
 	{
 		!FollowsConfig.enable && (
 			<section class="follows-state card-base text-50" data-i18n-key={I18nKey.followsDisabled}>
-				{i18n(I18nKey.followsDisabled)}
+				{i18n(I18nKey.followsDisabled, currentLang)}
 			</section>
 		)
 	}
@@ -50,7 +53,7 @@ const hasVipLabel = (item: FollowItem) =>
 		FollowsConfig.enable && errorMessage && (
 			<section class="follows-state card-base text-50">
 				<span data-i18n-key={I18nKey.followsLoadFailed}>
-					{i18n(I18nKey.followsLoadFailed)}
+					{i18n(I18nKey.followsLoadFailed, currentLang)}
 				</span>
 				{errorMessage}
 			</section>
@@ -60,7 +63,7 @@ const hasVipLabel = (item: FollowItem) =>
 	{
 		FollowsConfig.enable && !errorMessage && follows.length === 0 && (
 			<section class="follows-state card-base text-50" data-i18n-key={I18nKey.followsEmpty}>
-				{i18n(I18nKey.followsEmpty)}
+				{i18n(I18nKey.followsEmpty, currentLang)}
 			</section>
 		)
 	}
@@ -99,7 +102,7 @@ const hasVipLabel = (item: FollowItem) =>
 										<img
 											class="follows-vip-label"
 											src={getVipLabelPath(item)}
-											alt={item.vip?.label?.text || i18n(I18nKey.followsVip)}
+											alt={item.vip?.label?.text || i18n(I18nKey.followsVip, currentLang)}
 											loading="lazy"
 											referrerpolicy="no-referrer"
 										/>

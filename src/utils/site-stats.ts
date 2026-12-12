@@ -1,4 +1,5 @@
 import { getCollection } from "astro:content";
+import { isTranslatedPostId } from "./content-utils";
 
 const markdownNoise = /(?:```[\s\S]*?```|`[^`]*`|!??\[[^\]]*\]\([^)]*\)|<[^>]+>|[#>*_~|=-])/g;
 const cjkCharacter = /[\u3400-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]/g;
@@ -12,8 +13,8 @@ export interface SiteStats {
 }
 
 export async function getSiteStats(): Promise<SiteStats> {
-	const posts = await getCollection("posts", ({ data }) =>
-		import.meta.env.PROD ? data.draft !== true : true,
+	const posts = await getCollection("posts", ({ id, data }) =>
+		!isTranslatedPostId(id) && (import.meta.env.PROD ? data.draft !== true : true),
 	);
 	const now = new Date();
 

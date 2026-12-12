@@ -1,5 +1,7 @@
 import { unified } from "@astrojs/markdown-remark";
 import sitemap from "@astrojs/sitemap";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import svelte from "@astrojs/svelte";
 import { pluginCollapsibleSections } from "@expressive-code/plugin-collapsible-sections";
 import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
@@ -30,11 +32,89 @@ import { iconifyOffline } from "./src/plugins/vite-iconify-offline.mjs";
 const site = process.env.SITE || "https://zjh.li";
 const base = process.env.SITE_BASE || process.env.BASE_PATH || "/";
 
+const PREFIXED_LOCALE_DIRS = new Set([
+	"zh-tw",
+	"en",
+	"ja",
+	"ko",
+	"es",
+	"th",
+	"vi",
+	"tr",
+	"id",
+]);
+
+function collectExpiredPostPaths(postsDir = path.resolve("src/content/posts")) {
+	const entries = [];
+	const walk = (dir, prefix = "") => {
+		for (const item of readdirSync(dir, { withFileTypes: true })) {
+			if (item.name.startsWith("_")) continue;
+			const full = path.join(dir, item.name);
+			if (item.isDirectory()) {
+				// Skip locale translation directories when collecting canonical root posts.
+				if (!prefix && PREFIXED_LOCALE_DIRS.has(item.name.toLowerCase())) continue;
+				walk(full, prefix ? `${prefix}/${item.name}` : item.name);
+			} else if (/\.mdx?$/i.test(item.name)) {
+				const raw = readFileSync(full, "utf8");
+				const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "";
+				const isDraft = /^\s*draft\s*:\s*true\b/im.test(fm);
+				if (isDraft) continue;
+				const expired = /^\s*expired\s*:\s*true\b/im.test(fm);
+				const titleMatch = fm.match(/^\s*title\s*:\s*(.+)$/m);
+				const title = (titleMatch?.[1] ?? "")
+					.trim()
+					.replace(/^["']|["']$/g, "")
+					.toLowerCase();
+				const baseName = item.name.replace(/\.mdx?$/i, "");
+				const id =
+					baseName === "index" && prefix
+						? prefix
+						: prefix
+							? `${prefix}/${baseName}`
+							: baseName;
+				entries.push({ id, title, expired });
+			}
+		}
+	};
+	try {
+		walk(postsDir);
+	} catch {
+		return new Set();
+	}
+	const activeTitles = new Set(
+		entries.filter((e) => !e.expired && e.title).map((e) => e.title),
+	);
+	const basePrefix = base === "/" ? "" : base.replace(/\/+$/, "");
+	const excluded = new Set();
+	for (const entry of entries) {
+		if (!entry.expired) continue;
+		const hasDuplicateTitle = Boolean(entry.title && activeTitles.has(entry.title));
+		const slug =
+			hasDuplicateTitle && !entry.id.endsWith("-old")
+				? `${entry.id}-old`
+				: entry.id;
+		excluded.add(`${basePrefix}/posts/${slug}/`);
+		for (const loc of PREFIXED_LOCALE_DIRS) {
+			excluded.add(`${basePrefix}/${loc}/posts/${slug}/`);
+		}
+	}
+	return excluded;
+}
+
+const expiredPostPaths = collectExpiredPostPaths();
+
 // https://astro.build/config
 export default defineConfig({
 	site,
 	base,
 	trailingSlash: "always",
+	i18n: {
+		defaultLocale: "zh-cn",
+		locales: ["zh-cn", "zh-tw", "en", "ja", "ko", "es", "th", "vi", "tr", "id"],
+		routing: {
+			prefixDefaultLocale: false,
+		},
+	},
 	build: {
 		// Inline tiny (<4KB) component stylesheets to avoid extra render-blocking requests,
 		// while keeping large shared stylesheets as cacheable external files.
@@ -42,7 +122,11 @@ export default defineConfig({
 	},
 	integrations: [
 		sitemap({
-			filter: (page) => !/\/posts\/.+-old\/?$/.test(new URL(page).pathname),
+			filter: (page) => {
+				const pathname = decodeURIComponent(new URL(page).pathname);
+				const normalized = pathname.endsWith("/") ? pathname : `${pathname}/`;
+				return !expiredPostPaths.has(normalized);
+			},
 		}),
 		swup({
 			theme: false,

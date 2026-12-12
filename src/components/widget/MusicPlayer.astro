@@ -1,8 +1,9 @@
 ---
 import { MusicConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
+import { getLocaleFromPath } from "@/i18n/locales";
 import { i18n } from "@/i18n/translation";
-import { url } from "@/utils/url-utils";
+import { localeUrl } from "@/utils/url-utils";
 import { getMusicItems } from "@/utils/music";
 import MusicPlayerWidget from "./MusicPlayer.svelte";
 import WidgetLayout from "./WidgetLayout.astro";
@@ -14,6 +15,7 @@ interface Props {
 
 const className = Astro.props.class;
 const style = Astro.props.style;
+const currentLang = getLocaleFromPath(Astro.url.pathname);
 const { items } = await getMusicItems();
 const tracks = MusicConfig.enable ? items : [];
 ---
@@ -21,14 +23,14 @@ const tracks = MusicConfig.enable ? items : [];
 {
 	MusicConfig.enable && (
 		<WidgetLayout
-			name={i18n(I18nKey.music)}
+			name={i18n(I18nKey.music, currentLang)}
 			i18nKey={I18nKey.music}
 			id="sidebar-music"
 			class={className}
 			style={style}
 		>
 			<div class="px-1 pb-1">
-				<MusicPlayerWidget client:visible={{ rootMargin: "300px" }} tracks={tracks} musicPageUrl={url("/music/")} />
+				<MusicPlayerWidget client:visible={{ rootMargin: "300px" }} tracks={tracks} musicPageUrl={localeUrl("/music/", currentLang)} />
 			</div>
 		</WidgetLayout>
 	)

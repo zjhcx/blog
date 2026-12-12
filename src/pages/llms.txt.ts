@@ -1,17 +1,16 @@
-import { getCollection } from "astro:content";
 import type { APIRoute } from "astro";
 import { siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
-import { absoluteUrl, getPostSlug } from "@/utils/url-utils";
+import { getSortedPosts } from "@/utils/content-utils";
+import { absoluteUrl, resolveNewPostUrl } from "@/utils/url-utils";
 
 function inline(value: string): string {
 	return value.replace(/\s+/g, " ").trim().replace(/[\\`*_[\]<>]/g, "\\$&");
 }
 
 export const GET: APIRoute = async ({ site }) => {
-	const posts = await getCollection("posts", ({ data }) => !data.draft && !data.expired);
-	posts.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+	const posts = await getSortedPosts();
 	const link = (path: string) => absoluteUrl(path, site ?? undefined);
 	const lines = [
 		`# ${inline(siteConfig.title)}`,
@@ -25,8 +24,20 @@ export const GET: APIRoute = async ({ site }) => {
 		"",
 		...posts.map((post) => {
 			const description = inline(post.data.description);
-			const postSlug = getPostSlug(post.id, post.data.expired);
-			return `- [${inline(post.data.title)}](${link(`/posts/${postSlug}/index.md`)})${description ? `: ${description}` : ""}`;
+			const postSlug = post.data.resolvedSlug || post.id;
+			let expiredNote = "";
+			if (post.data.expired) {
+				const newTarget = post.data.new ? resolveNewPostUrl(post.data.new) : "";
+				const newUrl = newTarget
+					? /^https?:\/\//i.test(newTarget)
+						? newTarget
+						: link(newTarget)
+					: "";
+				expiredNote = newUrl
+					? ` [${i18n(I18nKey.postExpired)}: ${i18n(I18nKey.postExpiredNotice)} ${i18n(I18nKey.postExpiredJumpNew)}: ${newUrl}]`
+					: ` [${i18n(I18nKey.postExpired)}: ${i18n(I18nKey.postExpiredNotice)}]`;
+			}
+			return `- [${inline(post.data.title)}](${link(`/posts/${postSlug}/index.md`)})${expiredNote}${description ? `: ${description}` : ""}`;
 		}),
 		"",
 	];

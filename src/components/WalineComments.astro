@@ -1,6 +1,7 @@
 ---
 import { CommentConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
+import { getLocaleFromPath, stripLocalePrefix } from "@/i18n/locales";
 import { i18n } from "@/i18n/translation";
 import WalineClient from "./WalineComments.svelte";
 
@@ -9,6 +10,8 @@ interface Props {
 }
 
 const { path } = Astro.props;
+const currentLang = getLocaleFromPath(Astro.url.pathname);
+const commentPath = stripLocalePrefix(path);
 const serverURL = CommentConfig.serverURL.trim();
 ---
 
@@ -16,8 +19,8 @@ const serverURL = CommentConfig.serverURL.trim();
 	CommentConfig.enable && (
 		<section class="card-base mb-4 overflow-hidden">
 			<div class="px-6 md:px-9 pt-6 pb-3">
-				<h2 class="text-90 text-2xl font-bold" data-i18n-key={I18nKey.comments}>
-					{i18n(I18nKey.comments)}
+				<h2 class="text-90 text-2xl font-bold">
+					{i18n(I18nKey.comments, currentLang)}
 				</h2>
 			</div>
 			<div class="px-6 md:px-9 pb-6">
@@ -25,13 +28,13 @@ const serverURL = CommentConfig.serverURL.trim();
 					<WalineClient
 						client:load
 						serverURL={serverURL}
-						path={path}
+						path={commentPath}
 						capApiEndpoint={CommentConfig.capApiEndpoint}
 						capWidgetUrl={CommentConfig.capWidgetUrl}
 					/>
 				) : (
-					<p class="text-50" data-i18n-key={I18nKey.commentsNotConfigured}>
-						{i18n(I18nKey.commentsNotConfigured)}
+					<p class="text-50">
+						{i18n(I18nKey.commentsNotConfigured, currentLang)}
 					</p>
 				)}
 			</div>

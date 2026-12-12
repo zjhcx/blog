@@ -1,0 +1,20 @@
+---
+import { getAllLocaleRestParams, getLocaleFromPath } from "@/i18n/locales";
+import ArchiveList from "@components/ArchiveList.astro";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getSortedPostsList } from "../../utils/content-utils";
+
+export function getStaticPaths() {
+	return getAllLocaleRestParams();
+}
+
+const currentLang = getLocaleFromPath(Astro.url.pathname);
+
+const sortedPostsList = await getSortedPostsList(currentLang);
+---
+
+<MainGridLayout title={i18n(I18nKey.archive, currentLang)}>
+	<ArchiveList posts={sortedPostsList} />
+</MainGridLayout>

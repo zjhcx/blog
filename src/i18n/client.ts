@@ -1,23 +1,15 @@
 import { type Writable, writable } from "svelte/store";
-import { siteConfig } from "@/config";
 import type I18nKey from "./i18nKey";
 import { zh_CN } from "./languages/zh_CN";
+import {
+	DEFAULT_LOCALE,
+	getLocaleFromHtmlLang,
+	type SupportedLanguage,
+	supportedLanguages,
+} from "./locales";
 import type { Translation } from "./translation";
 
-export const supportedLanguages = [
-	{ code: "zh_CN", label: "简体中文" },
-	{ code: "zh_TW", label: "繁體中文" },
-	{ code: "en", label: "English" },
-	{ code: "ja", label: "日本語" },
-	{ code: "ko", label: "한국어" },
-	{ code: "es", label: "Español" },
-	{ code: "th", label: "ไทย" },
-	{ code: "vi", label: "Tiếng Việt" },
-	{ code: "tr", label: "Türkçe" },
-	{ code: "id", label: "Indonesia" },
-] as const;
-
-export type SupportedLanguage = (typeof supportedLanguages)[number]["code"];
+export { supportedLanguages, type SupportedLanguage };
 
 const translationLoaders: Record<
 	Exclude<SupportedLanguage, "zh_CN">,
@@ -38,27 +30,16 @@ const translations = new Map<SupportedLanguage, Translation>([
 	["zh_CN", zh_CN],
 ]);
 const pendingTranslations = new Map<SupportedLanguage, Promise<Translation>>();
-let languageRequestId = 0;
-
-function isSupportedLanguage(lang: string | null): lang is SupportedLanguage {
-	return supportedLanguages.some((item) => item.code === lang);
-}
-
-function getPreferredLanguage(): SupportedLanguage {
-	if (typeof window === "undefined") {
-		return isSupportedLanguage(siteConfig.lang) ? siteConfig.lang : "zh_CN";
-	}
-
-	const stored = localStorage.getItem("language");
-	return isSupportedLanguage(stored) ? stored : "zh_CN";
-}
 
 export function getCurrentLanguage(): SupportedLanguage {
-	return getPreferredLanguage();
+	if (typeof document === "undefined") {
+		return DEFAULT_LOCALE;
+	}
+	return getLocaleFromHtmlLang(document.documentElement.lang);
 }
 
 export const language: Writable<SupportedLanguage> =
-	writable<SupportedLanguage>("zh_CN");
+	writable<SupportedLanguage>(DEFAULT_LOCALE);
 export const languageLoading: Writable<boolean> = writable(false);
 
 async function loadTranslation(lang: SupportedLanguage): Promise<Translation> {
@@ -70,73 +51,31 @@ async function loadTranslation(lang: SupportedLanguage): Promise<Translation> {
 
 	const loader =
 		translationLoaders[lang as Exclude<SupportedLanguage, "zh_CN">];
-	const request = loader().then((translation) => {
-		translations.set(lang, translation);
-		return translation;
-	}).finally(() => {
-		pendingTranslations.delete(lang);
-	});
+	const request = loader()
+		.then((translation) => {
+			translations.set(lang, translation);
+			return translation;
+		})
+		.finally(() => {
+			pendingTranslations.delete(lang);
+		});
 	pendingTranslations.set(lang, request);
 	return request;
 }
 
 export function translate(
 	key: I18nKey,
-	lang: SupportedLanguage = "zh_CN",
+	lang: SupportedLanguage = DEFAULT_LOCALE,
 ): string {
 	return translations.get(lang)?.[key] ?? zh_CN[key];
 }
 
-function updateDocument(lang: SupportedLanguage): void {
-	if (typeof document === "undefined") {
-		return;
+// Automatically sync Svelte client islands with the static page's <html lang>.
+if (typeof document !== "undefined") {
+	const pageLang = getCurrentLanguage();
+	if (pageLang !== DEFAULT_LOCALE) {
+		void loadTranslation(pageLang).then(() => {
+			language.set(pageLang);
+		});
 	}
-
-	document.documentElement.lang = lang.replace("_", "-");
-	for (const element of document.querySelectorAll<HTMLElement>(
-		"[data-i18n-key]",
-	)) {
-		const key = element.dataset.i18nKey as I18nKey | undefined;
-		if (key) {
-			element.textContent = translate(key, lang);
-		}
-	}
-	for (const element of document.querySelectorAll<HTMLElement>(
-		"[data-i18n-aria-key]",
-	)) {
-		const key = element.dataset.i18nAriaKey as I18nKey | undefined;
-		if (key) {
-			element.setAttribute("aria-label", translate(key, lang));
-		}
-	}
-}
-
-export async function applyLanguage(lang: SupportedLanguage): Promise<boolean> {
-	if (typeof document === "undefined") return false;
-
-	const requestId = ++languageRequestId;
-	const loadingTimer = window.setTimeout(() => {
-		if (requestId === languageRequestId) languageLoading.set(true);
-	}, 180);
-	try {
-		await loadTranslation(lang);
-		if (requestId !== languageRequestId) return false;
-		language.set(lang);
-		updateDocument(lang);
-		return true;
-	} catch (error) {
-		console.error(`Failed to load the ${lang} translation`, error);
-		if (requestId === languageRequestId) {
-			language.set("zh_CN");
-			updateDocument("zh_CN");
-		}
-		return false;
-	} finally {
-		window.clearTimeout(loadingTimer);
-		if (requestId === languageRequestId) languageLoading.set(false);
-	}
-}
-
-export async function setLanguage(lang: SupportedLanguage): Promise<void> {
-	if (await applyLanguage(lang)) localStorage.setItem("language", lang);
 }

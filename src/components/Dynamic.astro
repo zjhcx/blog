@@ -3,6 +3,7 @@ import { Icon } from "astro-icon/components";
 import { DynamicConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
+import { getLocaleFromPath } from "@/i18n/locales";
 import {
 	type DynamicItem,
 	getDynamicBadge,
@@ -22,22 +23,23 @@ const { items: dynamicItems, errorMessage = "" } = Astro.props;
 
 const getAuthor = (item: DynamicItem) => item.modules?.module_author;
 const getStatCount = (count: number | undefined) => count ?? 0;
+const currentLang = getLocaleFromPath(Astro.url.pathname);
 ---
 
 <div class="dynamic-page dynamic-page-root">
 	<section class="dynamic-page-hero card-base">
 		<h1 class="dynamic-page-title text-90" data-i18n-key={I18nKey.dynamic}>
-			{i18n(I18nKey.dynamic)}
+			{i18n(I18nKey.dynamic, currentLang)}
 		</h1>
 		<p class="dynamic-page-description text-50" data-i18n-key={I18nKey.dynamicDescription}>
-			{i18n(I18nKey.dynamicDescription)}
+			{i18n(I18nKey.dynamicDescription, currentLang)}
 		</p>
 	</section>
 
 	{
 		!DynamicConfig.enable && (
 			<section class="dynamic-state card-base text-50" data-i18n-key={I18nKey.dynamicDisabled}>
-				{i18n(I18nKey.dynamicDisabled)}
+				{i18n(I18nKey.dynamicDisabled, currentLang)}
 			</section>
 		)
 	}
@@ -46,7 +48,7 @@ const getStatCount = (count: number | undefined) => count ?? 0;
 		DynamicConfig.enable && errorMessage && (
 			<section class="dynamic-state card-base text-50">
 				<span data-i18n-key={I18nKey.dynamicLoadFailed}>
-					{i18n(I18nKey.dynamicLoadFailed)}
+					{i18n(I18nKey.dynamicLoadFailed, currentLang)}
 				</span>
 				{errorMessage}
 			</section>
@@ -56,7 +58,7 @@ const getStatCount = (count: number | undefined) => count ?? 0;
 	{
 		DynamicConfig.enable && !errorMessage && dynamicItems.length === 0 && (
 			<section class="dynamic-state card-base text-50" data-i18n-key={I18nKey.dynamicEmpty}>
-				{i18n(I18nKey.dynamicEmpty)}
+				{i18n(I18nKey.dynamicEmpty, currentLang)}
 			</section>
 		)
 	}
@@ -105,15 +107,15 @@ const getStatCount = (count: number | undefined) => count ?? 0;
 								<h2 class="dynamic-title">{getDynamicTitle(item)}</h2>
 								{text && <p class="dynamic-text text-50">{text}</p>}
 								<div class="dynamic-stats text-50">
-									<span title={i18n(I18nKey.dynamicStatForward)}>
+									<span title={i18n(I18nKey.dynamicStatForward, currentLang)}>
 										<Icon name="material-symbols:share-outline" />
 										{getStatCount(stats?.forward?.count)}
 									</span>
-									<span title={i18n(I18nKey.dynamicStatComment)}>
+									<span title={i18n(I18nKey.dynamicStatComment, currentLang)}>
 										<Icon name="material-symbols:mode-comment-outline" />
 										{getStatCount(stats?.comment?.count)}
 									</span>
-									<span title={i18n(I18nKey.dynamicStatLike)}>
+									<span title={i18n(I18nKey.dynamicStatLike, currentLang)}>
 										<Icon name="material-symbols:thumb-up-outline" />
 										{getStatCount(stats?.like?.count)}
 									</span>

@@ -21,6 +21,7 @@ const postsCollection = defineCollection({
 		lang: z.string().optional().default(""),
 
 		/* For internal use */
+		resolvedSlug: z.string().default(""),
 		prevTitle: z.string().default(""),
 		prevSlug: z.string().default(""),
 		nextTitle: z.string().default(""),

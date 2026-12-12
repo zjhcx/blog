@@ -1,4 +1,5 @@
 ---
+import { getAllLocaleRestParams, getLocaleFromPath } from "@/i18n/locales";
 import { Icon } from "astro-icon/components";
 import {
 	BangumiConfig,
@@ -12,8 +13,14 @@ import {
 } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
-import { url } from "@/utils/url-utils";
-import MainGridLayout from "../layouts/MainGridLayout.astro";
+import { localeUrl } from "@/utils/url-utils";
+import MainGridLayout from "../../layouts/MainGridLayout.astro";
+
+export function getStaticPaths() {
+	return getAllLocaleRestParams();
+}
+
+const currentLang = getLocaleFromPath(Astro.url.pathname);
 
 const bangumiTitleKey =
 	BangumiConfig.type === 2 ? I18nKey.bangumiDrama : I18nKey.bangumi;
@@ -21,59 +28,59 @@ const bangumiDescriptionKey =
 	BangumiConfig.type === 2
 		? I18nKey.bangumiDramaOtherDescription
 		: I18nKey.bangumiOtherDescription;
-const bangumiTitle = i18n(bangumiTitleKey);
+const bangumiTitle = i18n(bangumiTitleKey, currentLang);
 const bangumiDescription =
 	BangumiConfig.type === 2
-		? i18n(I18nKey.bangumiDramaOtherDescription)
-		: i18n(I18nKey.bangumiOtherDescription);
+		? i18n(I18nKey.bangumiDramaOtherDescription, currentLang)
+		: i18n(I18nKey.bangumiOtherDescription, currentLang);
 ---
 
-<MainGridLayout title={i18n(I18nKey.other)} description={i18n(I18nKey.otherDescription)}>
+<MainGridLayout title={i18n(I18nKey.other, currentLang)} description={i18n(I18nKey.otherDescription, currentLang)}>
 	<div class="other-page">
 		<section class="other-hero card-base">
 			<h1 class="other-title text-90" data-i18n-key={I18nKey.other}>
-				{i18n(I18nKey.other)}
+				{i18n(I18nKey.other, currentLang)}
 			</h1>
 			<p class="other-description text-50" data-i18n-key={I18nKey.otherDescription}>
-				{i18n(I18nKey.otherDescription)}
+				{i18n(I18nKey.otherDescription, currentLang)}
 			</p>
 		</section>
 
 		<section class="other-list">
-			<a class="other-card card-base text-90" href={url("/backup/")}>
+			<a class="other-card card-base text-90" href={localeUrl("/backup/", currentLang)}>
 				<div class="other-card-icon"><Icon name="material-symbols:backup-rounded" /></div>
 				<div class="other-card-content">
-					<h2 data-i18n-key={I18nKey.backup}>{i18n(I18nKey.backup)}</h2>
-					<p class="text-50" data-i18n-key={I18nKey.backupDescription}>{i18n(I18nKey.backupDescription)}</p>
+					<h2 data-i18n-key={I18nKey.backup}>{i18n(I18nKey.backup, currentLang)}</h2>
+					<p class="text-50" data-i18n-key={I18nKey.backupDescription}>{i18n(I18nKey.backupDescription, currentLang)}</p>
 				</div>
 				<Icon class="other-card-enter" name="material-symbols:chevron-right-rounded" />
 			</a>
-			<a class="other-card card-base text-90" href={url("/novels/")}>
+			<a class="other-card card-base text-90" href={localeUrl("/novels/", currentLang)}>
 				<div class="other-card-icon"><Icon name="material-symbols:auto-stories-rounded" /></div>
 				<div class="other-card-content">
-					<h2 data-i18n-key={I18nKey.novels}>{i18n(I18nKey.novels)}</h2>
-					<p class="text-50" data-i18n-key={I18nKey.novelsDescription}>{i18n(I18nKey.novelsDescription)}</p>
+					<h2 data-i18n-key={I18nKey.novels}>{i18n(I18nKey.novels, currentLang)}</h2>
+					<p class="text-50" data-i18n-key={I18nKey.novelsDescription}>{i18n(I18nKey.novelsDescription, currentLang)}</p>
 				</div>
 				<Icon class="other-card-enter" name="material-symbols:chevron-right-rounded" />
 			</a>
-			<a class="other-card card-base text-90" href={url("/timeline/")}>
+			<a class="other-card card-base text-90" href={localeUrl("/timeline/", currentLang)}>
 				<div class="other-card-icon"><Icon name="material-symbols:view-timeline-rounded" /></div>
 				<div class="other-card-content">
-					<h2 data-i18n-key={I18nKey.timeline}>{i18n(I18nKey.timeline)}</h2>
-					<p class="text-50" data-i18n-key={I18nKey.timelineOtherDescription}>{i18n(I18nKey.timelineOtherDescription)}</p>
+					<h2 data-i18n-key={I18nKey.timeline}>{i18n(I18nKey.timeline, currentLang)}</h2>
+					<p class="text-50" data-i18n-key={I18nKey.timelineOtherDescription}>{i18n(I18nKey.timelineOtherDescription, currentLang)}</p>
 				</div>
 				<Icon class="other-card-enter" name="material-symbols:chevron-right-rounded" />
 			</a>
 			{
 				MomentsConfig.enable && (
-					<a class="other-card card-base text-90" href={url("/moments/")}>
+					<a class="other-card card-base text-90" href={localeUrl("/moments/", currentLang)}>
 						<div class="other-card-icon">
 							<Icon name="material-symbols:rss-feed-rounded" />
 						</div>
 						<div class="other-card-content">
-							<h2 data-i18n-key={I18nKey.moments}>{i18n(I18nKey.moments)}</h2>
+							<h2 data-i18n-key={I18nKey.moments}>{i18n(I18nKey.moments, currentLang)}</h2>
 							<p class="text-50" data-i18n-key={I18nKey.momentsOtherDescription}>
-								{i18n(I18nKey.momentsOtherDescription)}
+								{i18n(I18nKey.momentsOtherDescription, currentLang)}
 							</p>
 						</div>
 						<Icon
@@ -86,7 +93,7 @@ const bangumiDescription =
 
 			{
 				BangumiConfig.enable && (
-					<a class="other-card card-base text-90" href={url("/bangumi/")}>
+					<a class="other-card card-base text-90" href={localeUrl("/bangumi/", currentLang)}>
 						<div class="other-card-icon">
 							<Icon name="fa6-brands:bilibili" />
 						</div>
@@ -106,14 +113,14 @@ const bangumiDescription =
 
 			{
 				MusicConfig.enable && (
-					<a class="other-card card-base text-90" href={url("/music/")}>
+					<a class="other-card card-base text-90" href={localeUrl("/music/", currentLang)}>
 						<div class="other-card-icon">
 							<Icon name="material-symbols:music-note-rounded" />
 						</div>
 						<div class="other-card-content">
-							<h2 data-i18n-key={I18nKey.music}>{i18n(I18nKey.music)}</h2>
+							<h2 data-i18n-key={I18nKey.music}>{i18n(I18nKey.music, currentLang)}</h2>
 							<p class="text-50" data-i18n-key={I18nKey.musicOtherDescription}>
-								{i18n(I18nKey.musicOtherDescription)}
+								{i18n(I18nKey.musicOtherDescription, currentLang)}
 							</p>
 						</div>
 						<Icon
@@ -126,14 +133,14 @@ const bangumiDescription =
 
 			{
 				FollowsConfig.enable && (
-					<a class="other-card card-base text-90" href={url("/follows/")}>
+					<a class="other-card card-base text-90" href={localeUrl("/follows/", currentLang)}>
 						<div class="other-card-icon">
 							<Icon name="fa6-brands:bilibili" />
 						</div>
 						<div class="other-card-content">
-							<h2 data-i18n-key={I18nKey.follows}>{i18n(I18nKey.follows)}</h2>
+							<h2 data-i18n-key={I18nKey.follows}>{i18n(I18nKey.follows, currentLang)}</h2>
 							<p class="text-50" data-i18n-key={I18nKey.followsOtherDescription}>
-								{i18n(I18nKey.followsOtherDescription)}
+								{i18n(I18nKey.followsOtherDescription, currentLang)}
 							</p>
 						</div>
 						<Icon
@@ -146,14 +153,14 @@ const bangumiDescription =
 
 			{
 				FansConfig.enable && (
-					<a class="other-card card-base text-90" href={url("/fans/")}>
+					<a class="other-card card-base text-90" href={localeUrl("/fans/", currentLang)}>
 						<div class="other-card-icon">
 							<Icon name="fa6-brands:bilibili" />
 						</div>
 						<div class="other-card-content">
-							<h2 data-i18n-key={I18nKey.fans}>{i18n(I18nKey.fans)}</h2>
+							<h2 data-i18n-key={I18nKey.fans}>{i18n(I18nKey.fans, currentLang)}</h2>
 							<p class="text-50" data-i18n-key={I18nKey.fansOtherDescription}>
-								{i18n(I18nKey.fansOtherDescription)}
+								{i18n(I18nKey.fansOtherDescription, currentLang)}
 							</p>
 						</div>
 						<Icon
@@ -166,14 +173,14 @@ const bangumiDescription =
 
 			{
 				DynamicConfig.enable && (
-					<a class="other-card card-base text-90" href={url("/dynamic/")}>
+					<a class="other-card card-base text-90" href={localeUrl("/dynamic/", currentLang)}>
 						<div class="other-card-icon">
 							<Icon name="fa6-brands:bilibili" />
 						</div>
 						<div class="other-card-content">
-							<h2 data-i18n-key={I18nKey.dynamic}>{i18n(I18nKey.dynamic)}</h2>
+							<h2 data-i18n-key={I18nKey.dynamic}>{i18n(I18nKey.dynamic, currentLang)}</h2>
 							<p class="text-50" data-i18n-key={I18nKey.dynamicOtherDescription}>
-								{i18n(I18nKey.dynamicOtherDescription)}
+								{i18n(I18nKey.dynamicOtherDescription, currentLang)}
 							</p>
 						</div>
 						<Icon
@@ -186,14 +193,14 @@ const bangumiDescription =
 
 			{
 				FilesConfig.enable && (
-					<a class="other-card card-base text-90" href={url("/files/")}>
+					<a class="other-card card-base text-90" href={localeUrl("/files/", currentLang)}>
 						<div class="other-card-icon">
 							<Icon name="material-symbols:folder-open-rounded" />
 						</div>
 						<div class="other-card-content">
-							<h2 data-i18n-key={I18nKey.files}>{i18n(I18nKey.files)}</h2>
+							<h2 data-i18n-key={I18nKey.files}>{i18n(I18nKey.files, currentLang)}</h2>
 							<p class="text-50" data-i18n-key={I18nKey.filesDescription}>
-								{i18n(I18nKey.filesDescription)}
+								{i18n(I18nKey.filesDescription, currentLang)}
 							</p>
 						</div>
 						<Icon
@@ -206,14 +213,14 @@ const bangumiDescription =
 
 			{
 				FavoritesConfig.enable && (
-					<a class="other-card card-base text-90" href={url("/favs/")}>
+					<a class="other-card card-base text-90" href={localeUrl("/favs/", currentLang)}>
 						<div class="other-card-icon">
 							<Icon name="fa6-brands:bilibili" />
 						</div>
 						<div class="other-card-content">
-							<h2 data-i18n-key={I18nKey.favs}>{i18n(I18nKey.favs)}</h2>
+							<h2 data-i18n-key={I18nKey.favs}>{i18n(I18nKey.favs, currentLang)}</h2>
 							<p class="text-50" data-i18n-key={I18nKey.favsOtherDescription}>
-								{i18n(I18nKey.favsOtherDescription)}
+								{i18n(I18nKey.favsOtherDescription, currentLang)}
 							</p>
 						</div>
 						<Icon

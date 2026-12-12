@@ -3,6 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import path from "node:path";
 import { Icon } from "astro-icon/components";
 import I18nKey from "../i18n/i18nKey";
+import { getLocaleFromPath } from "../i18n/locales";
 import { i18n } from "../i18n/translation";
 import { getDir } from "../utils/url-utils";
 import ImageWrapper from "./misc/ImageWrapper.astro";
@@ -38,6 +39,7 @@ const {
 	style,
 } = Astro.props;
 const className = Astro.props.class;
+const currentLang = getLocaleFromPath(Astro.url.pathname);
 
 const hasCover = image !== undefined && image !== null && image !== "";
 
@@ -57,10 +59,9 @@ const { remarkPluginFrontmatter } = await render(entry);
             {title}
             {expired && (
                 <span
-                    data-i18n-key={I18nKey.postExpired}
                     class="inline-flex items-center align-middle ml-2 px-2 py-0.5 text-xs font-semibold rounded-md bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30"
                 >
-                    {i18n(I18nKey.postExpired)}
+                    {i18n(I18nKey.postExpired, currentLang)}
                 </span>
             )}
             <Icon class="inline text-[2rem] text-[var(--primary)] md:hidden translate-y-0.5 absolute" name="material-symbols:chevron-right-rounded" ></Icon>
@@ -78,11 +79,11 @@ const { remarkPluginFrontmatter } = await render(entry);
         <!-- word count and read time  -->
         <div class="text-sm text-black/30 dark:text-white/30 flex gap-4 transition">
             <div>
-                {remarkPluginFrontmatter.words} {" " + i18n(remarkPluginFrontmatter.words === 1 ? I18nKey.wordCount : I18nKey.wordsCount)}
+                {remarkPluginFrontmatter.words} {" " + i18n(remarkPluginFrontmatter.words === 1 ? I18nKey.wordCount : I18nKey.wordsCount, currentLang)}
             </div>
             <div>|</div>
             <div>
-                {remarkPluginFrontmatter.minutes} {" " + i18n(remarkPluginFrontmatter.minutes === 1 ? I18nKey.minuteCount : I18nKey.minutesCount)}
+                {remarkPluginFrontmatter.minutes} {" " + i18n(remarkPluginFrontmatter.minutes === 1 ? I18nKey.minuteCount : I18nKey.minutesCount, currentLang)}
             </div>
         </div>
 

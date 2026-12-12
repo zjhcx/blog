@@ -1,9 +1,16 @@
 ---
 import { Icon } from "astro-icon/components";
-import I18nKey from "../../i18n/i18nKey";
-import { i18n } from "../../i18n/translation";
-import MainGridLayout from "../../layouts/MainGridLayout.astro";
-import { getAllCharacters, getNovelMetas } from "../../utils/novel-utils";
+import { getAllLocaleRestParams, getLocaleFromPath } from "@/i18n/locales";
+import I18nKey from "../../../i18n/i18nKey";
+import { i18n } from "../../../i18n/translation";
+import MainGridLayout from "../../../layouts/MainGridLayout.astro";
+import { getAllCharacters, getNovelMetas } from "../../../utils/novel-utils";
+
+export function getStaticPaths() {
+	return getAllLocaleRestParams();
+}
+
+const currentLang = getLocaleFromPath(Astro.url.pathname);
 
 const characters = await getAllCharacters();
 const novels = await getNovelMetas();
@@ -13,11 +20,11 @@ for (const character of characters) grouped.set(character.data.novel, [...(group
 const roleOrder = { protagonist: 0, antagonist: 1, supporting: 2, minor: 3, guest: 4 } as const;
 ---
 
-<MainGridLayout title={i18n(I18nKey.characters)} description={i18n(I18nKey.charactersDescription)}>
+<MainGridLayout title={i18n(I18nKey.characters, currentLang)} description={i18n(I18nKey.charactersDescription, currentLang)}>
 	{characters.length === 0 ? (
 		<div class="card-base text-50 p-12 text-center">
 			<Icon name="material-symbols:groups-outline-rounded" class="mx-auto mb-4 text-5xl opacity-50" />
-			<p data-i18n-key={I18nKey.charactersEmpty}>{i18n(I18nKey.charactersEmpty)}</p>
+			<p data-i18n-key={I18nKey.charactersEmpty}>{i18n(I18nKey.charactersEmpty, currentLang)}</p>
 		</div>
 	) : (
 		<div class="flex flex-col gap-6">

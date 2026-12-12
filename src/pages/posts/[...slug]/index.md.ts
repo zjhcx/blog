@@ -1,11 +1,11 @@
-import { getCollection, type CollectionEntry } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 import type { APIRoute } from "astro";
-import { getPostSlug } from "@utils/url-utils";
+import { getSortedPosts } from "@utils/content-utils";
 
 export async function getStaticPaths() {
-	const posts = await getCollection("posts", ({ data }) => !data.draft);
+	const posts = await getSortedPosts();
 	return posts.map((entry) => ({
-		params: { slug: getPostSlug(entry.id, entry.data.expired) },
+		params: { slug: entry.data.resolvedSlug || entry.id },
 		props: { entry },
 	}));
 }

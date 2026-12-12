@@ -1,3 +1,9 @@
+import {
+	DEFAULT_LOCALE,
+	localizePathname,
+	type SupportedLanguage,
+} from "../i18n/locales";
+
 export function pathsEqual(path1: string, path2: string) {
 	const normalizePath = (path: string) =>
 		new URL(path, "https://example.com").pathname
@@ -13,39 +19,59 @@ function joinUrl(...parts: string[]): string {
 	return joined.replace(/\/+/g, "/");
 }
 
-export function getPostSlug(slug: string, expired = false): string {
-	if (!expired) return slug;
+export function getPostSlug(
+	slug: string,
+	expired = false,
+	hasDuplicateTitle = false,
+): string {
+	if (!expired || !hasDuplicateTitle) return slug;
 	return slug.endsWith("-old") ? slug : `${slug}-old`;
 }
 
-export function getPostUrlBySlug(slug: string): string {
-	return url(`/posts/${slug}/`);
+export function getPostUrlBySlug(
+	slug: string,
+	lang: SupportedLanguage = DEFAULT_LOCALE,
+): string {
+	return localeUrl(`/posts/${slug}/`, lang);
 }
 
-export function resolveNewPostUrl(target: string): string {
+export function resolveNewPostUrl(
+	target: string,
+	lang: SupportedLanguage = DEFAULT_LOCALE,
+): string {
 	const trimmed = target.trim();
 	if (!trimmed) return "";
 	if (/^https?:\/\//i.test(trimmed)) return trimmed;
-	if (trimmed.startsWith("/")) return url(trimmed);
+	if (trimmed.startsWith("/")) return localeUrl(trimmed, lang);
 	const cleanSlug = trimmed
 		.replace(/^posts\//i, "")
 		.replace(/^\/+|\/+$/g, "");
-	return getPostUrlBySlug(cleanSlug);
+	return getPostUrlBySlug(cleanSlug, lang);
 }
 
-export function getNovelUrl(slug: string): string {
-	return url(`/novels/${slug}/`);
+export function getNovelUrl(
+	slug: string,
+	lang: SupportedLanguage = DEFAULT_LOCALE,
+): string {
+	return localeUrl(`/novels/${slug}/`, lang);
 }
 
-export function getChapterUrl(novelSlug: string, chapterId: string): string {
+export function getChapterUrl(
+	novelSlug: string,
+	chapterId: string,
+	lang: SupportedLanguage = DEFAULT_LOCALE,
+): string {
 	const cleanId = chapterId.replace(/\.mdx?$/, "");
 	const chapterSlug = cleanId.replace(`${novelSlug}/`, "");
-	return url(`/novels/${novelSlug}/${chapterSlug}/`);
+	return localeUrl(`/novels/${novelSlug}/${chapterSlug}/`, lang);
 }
 
-export function getTagUrl(tag: string): string {
-	if (!tag) return url("/archive/");
-	return url(`/tag/${encodeURIComponent(tag.trim())}/`);
+export function getTagUrl(
+	tag: string,
+	lang: SupportedLanguage = DEFAULT_LOCALE,
+): string {
+	if (!tag) return localeUrl("/archive/", lang);
+	return localeUrl(`/tag/${encodeURIComponent(tag.trim())}/`, lang);
 }
 
 export function getDir(path: string): string {
@@ -58,6 +84,13 @@ export function getDir(path: string): string {
 
 export function url(path: string) {
 	return joinUrl("", import.meta.env.BASE_URL, path);
+}
+
+export function localeUrl(
+	path: string,
+	lang: SupportedLanguage = DEFAULT_LOCALE,
+): string {
+	return url(localizePathname(path, lang));
 }
 
 export function absoluteUrl(

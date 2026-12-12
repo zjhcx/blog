@@ -1,5 +1,6 @@
 ---
 import I18nKey from "@i18n/i18nKey";
+import { getLocaleFromPath } from "@i18n/locales";
 import { i18n } from "@i18n/translation";
 import type { PostForList } from "@utils/content-utils";
 import { getPostUrlBySlug } from "@utils/url-utils";
@@ -9,6 +10,7 @@ interface Props {
 }
 
 const { posts } = Astro.props;
+const currentLang = getLocaleFromPath(Astro.url.pathname);
 const groups = Object.entries(
 	posts.reduce<Record<string, PostForList[]>>((result, post) => {
 		const year = String(post.data.published.getFullYear());
@@ -35,13 +37,13 @@ function formatDate(date: Date): string {
 					<div class="mx-auto h-3 w-3 rounded-full bg-none outline-3 -outline-offset-[2px] outline-[var(--primary)]" />
 				</div>
 				<div class="w-[70%] text-left text-50 transition md:w-[80%]">
-					{yearPosts.length} {i18n(yearPosts.length === 1 ? I18nKey.postCount : I18nKey.postsCount)}
+					{yearPosts.length} {i18n(yearPosts.length === 1 ? I18nKey.postCount : I18nKey.postsCount, currentLang)}
 				</div>
 			</div>
 
 			{yearPosts.map((post) => (
 				<a
-					href={getPostUrlBySlug(post.slug)}
+					href={getPostUrlBySlug(post.slug, currentLang)}
 					aria-label={post.data.title}
 					class="group btn-plain !block h-10 w-full rounded-xl hover:text-[initial]"
 				>
@@ -56,10 +58,9 @@ function formatDate(date: Date): string {
 							{post.data.title}
 							{post.data.expired && (
 								<span
-									data-i18n-key={I18nKey.postExpired}
 									class="inline-flex items-center align-middle ml-1.5 px-1.5 py-0.5 text-xs font-semibold rounded bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30"
 								>
-									{i18n(I18nKey.postExpired)}
+									{i18n(I18nKey.postExpired, currentLang)}
 								</span>
 							)}
 						</div>

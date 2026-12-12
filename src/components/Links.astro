@@ -1,6 +1,7 @@
 ---
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
+import { getLocaleFromPath } from "@/i18n/locales";
 import type { FriendLink } from "@/types/config";
 import "../styles/links.css";
 
@@ -9,15 +10,16 @@ interface Props {
 }
 
 const { items } = Astro.props;
+const currentLang = getLocaleFromPath(Astro.url.pathname);
 ---
 
 <div class="links-page links-page-root">
 	<section class="links-page-hero card-base">
 		<h1 class="links-page-title text-90" data-i18n-key={I18nKey.links}>
-			{i18n(I18nKey.links)}
+			{i18n(I18nKey.links, currentLang)}
 		</h1>
 		<p class="links-page-description text-50" data-i18n-key={I18nKey.linksDescription}>
-			{i18n(I18nKey.linksDescription)}
+			{i18n(I18nKey.linksDescription, currentLang)}
 		</p>
 	</section>
 
@@ -46,7 +48,7 @@ const { items } = Astro.props;
 							class="friend-card-description text-50"
 							data-i18n-key={friend.descI18nKey}
 						>
-							{friend.descI18nKey ? i18n(friend.descI18nKey) : friend.desc}
+							{friend.descI18nKey ? i18n(friend.descI18nKey, currentLang) : friend.desc}
 						</p>
 					</div>
 				</a>
