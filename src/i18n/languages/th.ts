@@ -23,6 +23,7 @@ export const th: Translation = {
 	[Key.archive]: "คลัง",
 	[Key.links]: "ลิงก์",
 	[Key.linksDescription]: "บล็อกของเพื่อนและเว็บไซต์แนะนำ",
+	[Key.apps]: "แอป",
 	[Key.other]: "อื่น ๆ",
 	[Key.otherDescription]: "หน้าและฟีเจอร์อื่น ๆ ของเว็บไซต์",
 	[Key.search]: "ค้นหา",

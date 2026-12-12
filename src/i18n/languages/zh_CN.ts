@@ -23,6 +23,7 @@ export const zh_CN: Translation = {
 	[Key.archive]: "归档",
 	[Key.links]: "友链",
 	[Key.linksDescription]: "朋友们的博客和推荐站点",
+	[Key.apps]: "应用",
 	[Key.other]: "其他",
 	[Key.otherDescription]: "更多页面与站点功能",
 	[Key.search]: "搜索",

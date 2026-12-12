@@ -23,6 +23,7 @@ export const ko: Translation = {
 	[Key.archive]: "아카이브",
 	[Key.links]: "링크",
 	[Key.linksDescription]: "친구 블로그와 추천 사이트",
+	[Key.apps]: "앱",
 	[Key.other]: "기타",
 	[Key.otherDescription]: "더 많은 페이지와 사이트 기능",
 	[Key.search]: "검색",

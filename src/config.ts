@@ -196,6 +196,12 @@ export const navBarConfig: NavBarConfig = {
 		/* ...(DynamicConfig.enable ? [LinkPreset.Dynamic] : []), */ // B 站动态不建议放在导航栏
 		/* ...(FavoritesConfig.enable ? [LinkPreset.Favorites] : []), */ // B 站收藏夹不建议放在导航栏
 		{
+			name: "应用",
+			url: "https://zcx.app",
+			external: true,
+			i18nKey: I18nKey.apps,
+		},
+		{
 			name: "其他",
 			url: "/other/", // Internal links should not include the base path, as it is automatically added
 			external: false, // Show an external link icon and will open in a new tab

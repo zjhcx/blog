@@ -21,6 +21,7 @@ enum I18nKey {
 	archive = "archive",
 	links = "links",
 	linksDescription = "linksDescription",
+	apps = "apps",
 	other = "other",
 	otherDescription = "otherDescription",
 	search = "search",

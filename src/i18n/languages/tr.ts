@@ -23,6 +23,7 @@ export const tr: Translation = {
 	[Key.archive]: "Arşiv",
 	[Key.links]: "Bağlantılar",
 	[Key.linksDescription]: "Arkadaş blogları ve önerilen siteler",
+	[Key.apps]: "Uygulamalar",
 	[Key.other]: "Diğer",
 	[Key.otherDescription]: "Daha fazla sayfa ve site özelliği",
 	[Key.search]: "Ara",

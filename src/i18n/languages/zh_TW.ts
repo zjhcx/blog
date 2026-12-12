@@ -23,6 +23,7 @@ export const zh_TW: Translation = {
 	[Key.archive]: "彙整",
 	[Key.links]: "友鏈",
 	[Key.linksDescription]: "朋友們的部落格和推薦站點",
+	[Key.apps]: "應用",
 	[Key.other]: "其他",
 	[Key.otherDescription]: "更多頁面與站點功能",
 	[Key.search]: "搜尋",

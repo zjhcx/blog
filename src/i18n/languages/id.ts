@@ -23,6 +23,7 @@ export const id: Translation = {
 	[Key.archive]: "Arsip",
 	[Key.links]: "Tautan",
 	[Key.linksDescription]: "Blog teman dan situs rekomendasi",
+	[Key.apps]: "Aplikasi",
 	[Key.other]: "Lainnya",
 	[Key.otherDescription]: "Halaman dan fitur situs lainnya",
 	[Key.search]: "Cari",

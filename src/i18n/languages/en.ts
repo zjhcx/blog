@@ -23,6 +23,7 @@ export const en: Translation = {
 	[Key.archive]: "Archive",
 	[Key.links]: "Links",
 	[Key.linksDescription]: "Friends' blogs and recommended sites",
+	[Key.apps]: "Apps",
 	[Key.other]: "Other",
 	[Key.otherDescription]: "More pages and site features",
 	[Key.search]: "Search",

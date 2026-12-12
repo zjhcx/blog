@@ -23,6 +23,7 @@ export const vi: Translation = {
 	[Key.archive]: "Kho bài",
 	[Key.links]: "Liên kết",
 	[Key.linksDescription]: "Blog bạn bè và các trang được đề xuất",
+	[Key.apps]: "Ứng dụng",
 	[Key.other]: "Khác",
 	[Key.otherDescription]: "Các trang và tính năng khác của trang web",
 	[Key.search]: "Tìm kiếm",

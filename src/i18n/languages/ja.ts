@@ -23,6 +23,7 @@ export const ja: Translation = {
 	[Key.archive]: "アーカイブ",
 	[Key.links]: "リンク",
 	[Key.linksDescription]: "友人のブログとおすすめサイト",
+	[Key.apps]: "アプリ",
 	[Key.other]: "その他",
 	[Key.otherDescription]: "その他のページとサイト機能",
 	[Key.search]: "検索",
