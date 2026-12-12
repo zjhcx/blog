@@ -1,6 +1,3 @@
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
-
 export function pathsEqual(path1: string, path2: string) {
 	const normalizePath = (path: string) =>
 		new URL(path, "https://example.com").pathname
@@ -33,16 +30,6 @@ export function getChapterUrl(novelSlug: string, chapterId: string): string {
 export function getTagUrl(tag: string): string {
 	if (!tag) return url("/archive/");
 	return url(`/tag/${encodeURIComponent(tag.trim())}/`);
-}
-
-export function getCategoryUrl(category: string | null): string {
-	if (
-		!category ||
-		category.trim() === "" ||
-		category.trim().toLowerCase() === i18n(I18nKey.uncategorized).toLowerCase()
-	)
-		return url("/categories/uncategorized/");
-	return url(`/categories/${encodeURIComponent(category.trim())}/`);
 }
 
 export function getDir(path: string): string {
