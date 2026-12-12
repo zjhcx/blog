@@ -4,6 +4,8 @@ import "@/utils/iconify-offline";
 import { onMount } from "svelte";
 import {
 	DEFAULT_LOCALE,
+	getLocaleFromPath,
+	localizePathname,
 	type SupportedLanguage,
 	supportedLanguages,
 } from "@/i18n/locales";
@@ -24,8 +26,20 @@ export let options: LanguageOption[] = supportedLanguages.map((item) => ({
 
 let mounted = false;
 
+function syncOptionsWithLocation() {
+	if (typeof window === "undefined") return;
+	const { pathname, search, hash } = window.location;
+	currentLang = getLocaleFromPath(pathname);
+	options = supportedLanguages.map((item) => ({
+		code: item.code,
+		label: item.label,
+		href: `${localizePathname(pathname, item.code)}${search}${hash}`,
+	}));
+}
+
 onMount(() => {
 	mounted = true;
+	syncOptionsWithLocation();
 
 	const handlePointerDown = (event: PointerEvent) => {
 		const target = event.target;
@@ -36,8 +50,19 @@ onMount(() => {
 		}
 	};
 
+	const bindSwup = () => {
+		window.swup?.hooks?.on("page:view", syncOptionsWithLocation);
+	};
+	if (window.swup?.hooks) {
+		bindSwup();
+	} else {
+		document.addEventListener("swup:enable", bindSwup, { once: true });
+	}
+
+	window.addEventListener("popstate", syncOptionsWithLocation);
 	document.addEventListener("pointerdown", handlePointerDown);
 	return () => {
+		window.removeEventListener("popstate", syncOptionsWithLocation);
 		document.removeEventListener("pointerdown", handlePointerDown);
 	};
 });
@@ -52,6 +77,7 @@ function hidePanel() {
 }
 
 function togglePanel() {
+	syncOptionsWithLocation();
 	const panel = getPanel();
 	if (!panel) return;
 	panel.classList.toggle("float-panel-closed");
