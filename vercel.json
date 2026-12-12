@@ -4,6 +4,22 @@
 			"source": "/(.*)",
 			"headers": [
 				{
+					"key": "X-Content-Type-Options",
+					"value": "nosniff"
+				},
+				{
+					"key": "X-Frame-Options",
+					"value": "DENY"
+				},
+				{
+					"key": "Referrer-Policy",
+					"value": "strict-origin-when-cross-origin"
+				},
+				{
+					"key": "Content-Security-Policy",
+					"value": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+				},
+				{
 					"key": "Permissions-Policy",
 					"value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 				}
@@ -69,6 +85,33 @@
 				{
 					"key": "Cache-Control",
 					"value": "public, max-age=2592000"
+				}
+			]
+		},
+		{
+			"source": "/favicon/(.*)",
+			"headers": [
+				{
+					"key": "Cache-Control",
+					"value": "public, max-age=2592000"
+				}
+			]
+		},
+		{
+			"source": "/pagefind/(.*)",
+			"headers": [
+				{
+					"key": "Cache-Control",
+					"value": "public, max-age=300"
+				}
+			]
+		},
+		{
+			"source": "/(bg\\.webp|avatar\\.webp|og\\.jpg)",
+			"headers": [
+				{
+					"key": "Cache-Control",
+					"value": "public, max-age=604800, stale-while-revalidate=86400"
 				}
 			]
 		}

@@ -14,8 +14,14 @@ import {
 	translate,
 } from "@/i18n/client";
 
+let mounted = false;
+
 onMount(() => {
-	void applyLanguage(getCurrentLanguage());
+	mounted = true;
+	const currentLang = getCurrentLanguage();
+	if (currentLang !== "zh_CN") {
+		void applyLanguage(currentLang);
+	}
 
 	const handlePointerDown = (event: PointerEvent) => {
 		const target = event.target;
@@ -70,6 +76,7 @@ function chooseLanguage(lang: SupportedLanguage) {
 		<Icon icon="material-symbols:translate-rounded" class="text-[1.25rem]"></Icon>
 	</button>
 
+	{#if mounted}
 	<div
 		id="language-panel"
 		class="absolute transition float-panel-closed top-11 -right-2 pt-5"
@@ -91,6 +98,7 @@ function chooseLanguage(lang: SupportedLanguage) {
 			{/each}
 		</div>
 	</div>
+	{/if}
 </div>
 
 {#if $languageLoading}

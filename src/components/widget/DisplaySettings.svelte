@@ -3,20 +3,28 @@ import I18nKey from "@i18n/i18nKey";
 import Icon from "@iconify/svelte";
 import "@/utils/iconify-offline";
 import { getDefaultHue, getHue, setHue } from "@utils/setting-utils";
+import { onMount } from "svelte";
 import { language, translate } from "@/i18n/client";
 
-let hue = getHue();
+let hue = getDefaultHue();
 const defaultHue = getDefaultHue();
+let mounted = false;
+
+onMount(() => {
+	hue = getHue();
+	mounted = true;
+});
 
 function resetHue() {
 	hue = getDefaultHue();
 }
 
-$: if (hue || hue === 0) {
+$: if (mounted && (hue || hue === 0)) {
 	setHue(hue);
 }
 </script>
 
+{#if mounted}
 <div id="display-setting" class="float-panel float-panel-closed absolute transition-all w-80 right-4 px-4 py-4">
     <div class="flex flex-row gap-2 mb-3 items-center justify-between">
         <div class="flex gap-2 font-bold text-lg text-neutral-900 dark:text-neutral-100 transition relative ml-3
@@ -43,6 +51,7 @@ $: if (hue || hue === 0) {
                class="slider" id="colorSlider" step="5" style="width: 100%">
     </div>
 </div>
+{/if}
 
 
 <style>

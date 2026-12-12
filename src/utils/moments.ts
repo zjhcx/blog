@@ -2,8 +2,8 @@ import sanitizeHtml from "sanitize-html";
 import { MomentsConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
-import { fetchWithTimeout } from "@/utils/request-utils";
 import type { MomentsFeedSource } from "@/types/config";
+import { fetchWithTimeout } from "@/utils/request-utils";
 
 export type MomentItem = {
 	title: string;
@@ -62,12 +62,39 @@ const cleanSummary = (value: string) =>
 		.replace(/\s+/g, " ")
 		.trim();
 
+const hasAsciiControl = (value: string): boolean => {
+	for (let i = 0; i < value.length; i++) {
+		const code = value.charCodeAt(i);
+		if (code <= 0x1f || code === 0x7f) return true;
+	}
+	return false;
+};
+
+const safeFeedLink = (value: string, source: MomentsFeedSource): string => {
+	for (const candidate of [value, source.homepage, source.url]) {
+		if (!candidate || hasAsciiControl(candidate)) continue;
+		try {
+			const url = new URL(candidate, source.url);
+			if (
+				["https:", "http:"].includes(url.protocol) &&
+				!url.username &&
+				!url.password
+			) {
+				return url.href;
+			}
+		} catch {
+			// Invalid or executable feed links fall back to the configured source.
+		}
+	}
+	return "#";
+};
+
 const parseFeedItems = (xml: string, source: MomentsFeedSource) => {
 	const rssItems = [...xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)];
 	const atomItems = [
 		...xml.matchAll(/<entry(?:\s[^>]*)?>([\s\S]*?)<\/entry>/gi),
 	];
-	const entries = rssItems.length > 0 ? rssItems : atomItems;
+	const entries = (rssItems.length > 0 ? rssItems : atomItems).slice(0, 500);
 	const isAtom = rssItems.length === 0;
 
 	return entries.map((match): MomentItem => {
@@ -86,7 +113,7 @@ const parseFeedItems = (xml: string, source: MomentsFeedSource) => {
 
 		return {
 			title: cleanSummary(title),
-			link: link || source.homepage || source.url,
+			link: safeFeedLink(link, source),
 			published,
 			summary: cleanSummary(summary),
 			source,

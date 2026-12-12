@@ -59,7 +59,10 @@ let imageHeight: number | undefined;
 let imageType: string | undefined;
 
 if (!isRemoteImage && !isPublicImage) {
-	const files = import.meta.glob<ImageMetadata>("../**", { import: "default" });
+	const files = import.meta.glob<ImageMetadata>(
+		"../**/*.{png,jpg,jpeg,webp,avif,gif,svg}",
+		{ import: "default" },
+	);
 	const normalizedPath = path
 		.normalize(path.join("../", imageBasePath, image))
 		.replace(/\\/g, "/");

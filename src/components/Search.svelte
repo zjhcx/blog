@@ -197,6 +197,7 @@ $: searchPanelText = translate(I18nKey.searchPanel, $language);
 </button>
 
 <!-- search panel -->
+{#if initialized}
 <div id="search-panel" class="float-panel float-panel-closed search-panel absolute md:w-[30rem]
 top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
 
@@ -226,6 +227,7 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
         </a>
     {/each}
 </div>
+{/if}
 
 <style>
   input:focus {

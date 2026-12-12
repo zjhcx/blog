@@ -8,7 +8,11 @@ __pycache__/
 *.a
 /vendor
 *.egg-info/
-/.env
+.env
+.env.*
+!.env.example
+!.env.*.example
+.astro/
 dist
 node_modules
 build

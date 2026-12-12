@@ -36,14 +36,45 @@ const stats = await getSiteStats();
 <script>
 	class SiteRuntime extends HTMLElement {
 		private timer?: number;
+		private observer?: IntersectionObserver;
+		private isVisible = true;
+		private onVisibilityChange = () => this.syncTimer();
 
 		connectedCallback() {
 			this.update();
-			this.timer = window.setInterval(() => this.update(), 1000);
+			document.addEventListener("visibilitychange", this.onVisibilityChange);
+			if ("IntersectionObserver" in window) {
+				this.observer = new IntersectionObserver((entries) => {
+					this.isVisible = entries.some((entry) => entry.isIntersecting);
+					this.syncTimer();
+				});
+				this.observer.observe(this);
+			}
+			this.syncTimer();
 		}
 
 		disconnectedCallback() {
-			if (this.timer) window.clearInterval(this.timer);
+			this.stopTimer();
+			this.observer?.disconnect();
+			document.removeEventListener("visibilitychange", this.onVisibilityChange);
+		}
+
+		private syncTimer() {
+			if (this.isVisible && !document.hidden) {
+				this.update();
+				if (!this.timer) {
+					this.timer = window.setInterval(() => this.update(), 1000);
+				}
+			} else {
+				this.stopTimer();
+			}
+		}
+
+		private stopTimer() {
+			if (this.timer) {
+				window.clearInterval(this.timer);
+				this.timer = undefined;
+			}
 		}
 
 		private update() {

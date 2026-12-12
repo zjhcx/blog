@@ -20,14 +20,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        # Official actions/checkout v4 commit; GitHub reports a verified signature.
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Fetch current branches and tags
         # 独立命名空间不包含 origin/HEAD、refs/pull/* 等非镜像引用。
+        # Authenticate only this fetch, without persisting credentials in Git config.
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git fetch --force --prune --no-tags origin \
+          auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth_header"
+          GIT_CONFIG_COUNT=1 \
+            GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" \
+            GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth_header" \
+            git fetch --force --prune --no-tags origin \
             '+refs/heads/*:refs/mirror/heads/*' \
             '+refs/tags/*:refs/mirror/tags/*'
 

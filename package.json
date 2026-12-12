@@ -16,6 +16,7 @@
     "timeline:test": "node --test scripts/generate-timeline.test.mjs",
     "summary:generate": "node scripts/generate-ai-summary.mjs",
     "summary:test": "node --test scripts/generate-ai-summary.test.mjs",
+    "test": "node --test scripts/*.test.mjs tests/*.test.mjs",
     "format": "biome format --write ./src",
     "lint": "biome check --write ./src"
   },
@@ -69,7 +70,7 @@
   },
   "devDependencies": {
     "@astrojs/ts-plugin": "^1.10.12",
-    "@biomejs/biome": "2.6.4",
+    "@biomejs/biome": "2.6.5",
     "@types/hast": "^3.0.5",
     "@types/markdown-it": "^14.2.0",
     "@types/mdast": "^4.0.4",
@@ -77,6 +78,21 @@
     "@waline/client": "^3.16.2",
     "html-minifier-terser": "^7.2.0",
     "rollup": "^4.67.4"
+  },
+  "overrides": {
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "6.1.5"
+    },
+    "katex": "$katex",
+    "rollup-plugin-terser": {
+      "serialize-javascript": "7.1.4"
+    },
+    "stylus": {
+      "glob": "14.0.2"
+    },
+    "glob@14.0.2": {
+      "minimatch": "11.0.1"
+    }
   },
   "allowScripts": {
     "esbuild@0.27.7": true,

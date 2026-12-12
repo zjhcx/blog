@@ -33,8 +33,7 @@ if (!window.__fuwariCopyButtonBound) {
 <script>
 import { url } from "../../utils/url-utils";
 import { loadStylesheet, retryResource } from "../../utils/lazy-resources";
-import codeFontUrl from "@fontsource-variable/jetbrains-mono/index.css?url";
-import codeFontItalicUrl from "@fontsource-variable/jetbrains-mono/wght-italic.css?url";
+import codeFontUrl from "../../styles/code-fonts.css?url";
 import type PhotoSwipeLightboxType from "photoswipe/lightbox";
 
 type PhotoSwipeLightboxConstructor = typeof PhotoSwipeLightboxType;
@@ -45,10 +44,7 @@ let hooksBound = false;
 const gallerySelector = ".custom-md img, #post-cover img";
 
 function loadCodeFont() {
-    return Promise.all([
-        retryResource(() => loadStylesheet(codeFontUrl)),
-        retryResource(() => loadStylesheet(codeFontItalicUrl)),
-    ]);
+    return retryResource(() => loadStylesheet(codeFontUrl));
 }
 
 async function loadPhotoSwipeLightbox() {
@@ -124,6 +120,14 @@ async function createPhotoSwipe() {
     lightbox.init();
 }
 
+function scheduleIdle(task: () => void) {
+    if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(task, { timeout: 1500 });
+    } else {
+        globalThis.setTimeout(task, 200);
+    }
+}
+
 function enhancePage() {
     enhanceEmbeddedMedia();
     if (document.querySelector(".custom-md pre code, .custom-md code")) {
@@ -133,7 +137,9 @@ function enhancePage() {
         void retryResource(() => loadStylesheet(url("/vendor/katex/katex.css")))
             .catch((error) => console.error("Failed to load KaTeX styles", error));
     }
-    void createPhotoSwipe().catch((error) => console.error("Failed to initialize PhotoSwipe", error));
+    scheduleIdle(() => {
+        void createPhotoSwipe().catch((error) => console.error("Failed to initialize PhotoSwipe", error));
+    });
 }
 
 function setupPhotoSwipe() {

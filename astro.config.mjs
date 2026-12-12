@@ -1,15 +1,15 @@
-import svelte from "@astrojs/svelte";
+import { unified } from "@astrojs/markdown-remark";
 import sitemap from "@astrojs/sitemap";
+import svelte from "@astrojs/svelte";
 import { pluginCollapsibleSections } from "@expressive-code/plugin-collapsible-sections";
 import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
 import swup from "@swup/astro";
 import tailwindcss from "@tailwindcss/vite";
-import { unified } from "@astrojs/markdown-remark";
 import { defineConfig } from "astro/config";
 import icon from "astro-icon";
-import rehypeExpressiveCode from "rehype-expressive-code";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeComponents from "rehype-components"; /* Render the custom directive content */
+import rehypeExpressiveCode from "rehype-expressive-code";
 import rehypeKatex from "rehype-katex";
 import rehypeSlug from "rehype-slug";
 import remarkDirective from "remark-directive"; /* Handle directives */
@@ -36,8 +36,9 @@ export default defineConfig({
 	base,
 	trailingSlash: "always",
 	build: {
-		// Ship CSS as cacheable files instead of repeating ~36KB of inline <style> in every HTML page.
-		inlineStylesheets: "never",
+		// Inline tiny (<4KB) component stylesheets to avoid extra render-blocking requests,
+		// while keeping large shared stylesheets as cacheable external files.
+		inlineStylesheets: "auto",
 	},
 	integrations: [
 		sitemap(),

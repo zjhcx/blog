@@ -2,16 +2,17 @@
 import "../styles/fonts.css";
 import "../styles/global.css";
 import "../styles/main.css";
-import "../styles/markdown.css";
 import "../styles/transition.css";
-import "../styles/expressive-code.css";
-import "../styles/photoswipe.css";
 import "../styles/variables.css";
-import "../styles/markdown-extend.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
 import OpenGraph, { type OpenGraphArticle } from "@components/OpenGraph.astro";
-import { analyticsConfig, customHtmlConfig, profileConfig, siteConfig } from "@/config";
+import {
+	analyticsConfig,
+	customHtmlConfig,
+	profileConfig,
+	siteConfig,
+} from "@/config";
 import {
 	AUTO_MODE,
 	BANNER_HEIGHT,
@@ -100,7 +101,7 @@ const umamiWebsiteId = analyticsConfig.umami.websiteId.trim();
 ---
 
 <!DOCTYPE html>
-<html lang={siteLang} prefix="og: https://ogp.me/ns# article: https://ogp.me/ns/article#" class="dark bg-[var(--page-bg)] transition text-[14px] md:text-[16px]" style="color-scheme: dark">
+<html lang={siteLang} data-theme-mode={DEFAULT_THEME} prefix="og: https://ogp.me/ns# article: https://ogp.me/ns/article#" class="dark bg-[var(--page-bg)] transition text-[14px] md:text-[16px]" style="color-scheme: dark">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="color-scheme" content="dark light" />
@@ -108,6 +109,7 @@ const umamiWebsiteId = analyticsConfig.umami.websiteId.trim();
 		<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, PAGE_WIDTH, configHue}}>
 			// Load the theme from local storage
 			const theme = localStorage.getItem('theme') || DEFAULT_THEME;
+			document.documentElement.dataset.themeMode = theme;
 			switch (theme) {
 				case LIGHT_MODE:
 					document.documentElement.classList.remove('dark');
@@ -185,6 +187,7 @@ const umamiWebsiteId = analyticsConfig.umami.websiteId.trim();
 
 		<slot name="head"></slot>
 
+		<link rel="preload" as="image" href={url("/bg.webp")} fetchpriority="low" />
 		<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={absoluteUrl("/rss.xml", Astro.site ?? undefined)}/>
 
 	</head>
@@ -240,6 +243,10 @@ const umamiWebsiteId = analyticsConfig.umami.websiteId.trim();
 	opacity: 0;
 	transform: translateY(-4rem);
 }
+
+html:not([data-theme-mode="dark"]) #scheme-switch:not([data-mounted]) > div {
+	opacity: 0;
+}
 </style>
 
 <script>
@@ -252,7 +259,15 @@ import {
 	MAIN_PANEL_OVERLAPS_BANNER_HEIGHT
 } from "../constants/constants";
 import { siteConfig } from '../config';
-import { applyLanguage, getCurrentLanguage } from "../i18n/client";
+
+function syncLanguageIfNeeded() {
+	const stored = localStorage.getItem('language');
+	if (stored && stored !== 'zh_CN') {
+		void import('../i18n/client').then(({ applyLanguage, getCurrentLanguage }) =>
+			applyLanguage(getCurrentLanguage()),
+		);
+	}
+}
 
 /* Preload fonts */
 // (async function() {
@@ -311,7 +326,7 @@ function setClickOutsideToClose(panel: string, ignores: string[]) {
 				return;
 			}
 		}
-		panelDom!.classList.add("float-panel-closed");
+		panelDom?.classList.add("float-panel-closed");
 	});
 }
 setClickOutsideToClose("display-setting", ["display-setting", "display-settings-switch"])
@@ -346,17 +361,12 @@ function applyPageChromeStyles() {
 	document.body.style.setProperty('--page-bg-image', pageBgImage);
 }
 
-function forceStyleRepaint() {
-	document.documentElement.style.setProperty('--repaint-tick', String(Date.now()));
-	document.documentElement.getBoundingClientRect();
-}
-
 function init() {
 	// disableAnimation()()		// TODO
 	applyPageChromeStyles();
 	loadTheme();
 	loadHue();
-	applyLanguage(getCurrentLanguage());
+	syncLanguageIfNeeded();
 	showBanner();
 }
 
@@ -395,7 +405,6 @@ const setup = () => {
 	})
 	window.swup.hooks.on('content:replace', () => {
 		applyPageChromeStyles();
-		forceStyleRepaint();
 	})
 	window.swup.hooks.on('visit:start', (visit: {to: {url: string}}) => {
 		// change banner height immediately when a link is clicked
@@ -420,8 +429,7 @@ const setup = () => {
 	});
 	window.swup.hooks.on('page:view', () => {
 		applyPageChromeStyles();
-		forceStyleRepaint();
-		applyLanguage(getCurrentLanguage());
+		syncLanguageIfNeeded();
 
 		// hide the temp high element when the transition is done
 		const heightExtend = document.getElementById('page-height-extend')
@@ -490,7 +498,15 @@ function scrollFunction() {
 	}
 }
 
-window.addEventListener("scroll", scrollFunction, { passive: true })
+let scrollTicking = false;
+window.addEventListener("scroll", () => {
+	if (scrollTicking) return;
+	scrollTicking = true;
+	requestAnimationFrame(() => {
+		scrollTicking = false;
+		scrollFunction();
+	});
+}, { passive: true })
 
 window.addEventListener("resize", () => {
 	// calculate the --banner-height-extend, which needs to be a multiple of 4 to avoid blurry text
