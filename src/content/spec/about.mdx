@@ -1,0 +1,141 @@
+---
+---
+import { Icon } from "astro-icon/components";
+
+export const mockTechStack = [
+	{ name: "TypeScript", icon: "fa6-brands:js" },
+	{ name: "Astro", icon: "material-symbols:rocket-launch-outline-rounded" },
+	{ name: "Svelte", icon: "material-symbols:bolt-rounded" },
+	{ name: "Tailwind CSS", icon: "material-symbols:palette-outline" },
+	{ name: "Node.js", icon: "fa6-brands:node-js" },
+	{ name: "Go", icon: "fa6-brands:golang" },
+	{ name: "Cloudflare", icon: "fa6-brands:cloudflare" },
+	{ name: "Docker", icon: "fa6-brands:docker" },
+	{ name: "Linux", icon: "fa6-brands:linux" },
+	{ name: "Git", icon: "fa6-brands:git-alt" },
+];
+
+export const mockGithubStats = [
+	{ label: "Stars", value: "128" },
+	{ label: "Commits", value: "1,420" },
+	{ label: "Repos", value: "36" },
+	{ label: "PRs", value: "84" },
+];
+
+export const mockSiteStats = [
+	{ label: "文章数目", value: "12" },
+	{ label: "本站总字数", value: "24.8k" },
+	{ label: "运行天数", value: "180 天" },
+	{ label: "总访问量", value: "18.6k" },
+];
+
+export const mockHeatmap = Array.from({ length: 16 }, (_, w) =>
+	Array.from({ length: 7 }, (_, d) => {
+		const seed = (w * 11 + d * 7 + (w ^ d) * 3) % 13;
+		if (seed <= 3) return 0;
+		if (seed <= 6) return 1;
+		if (seed <= 9) return 2;
+		if (seed <= 11) return 3;
+		return 4;
+	}),
+);
+
+export const levelClasses = [
+	"bg-black/[0.06] dark:bg-white/[0.08]",
+	"bg-[var(--primary)]/25",
+	"bg-[var(--primary)]/45",
+	"bg-[var(--primary)]/70",
+	"bg-[var(--primary)]",
+];
+
+<div class="not-prose">
+	{/* 顶部介绍区域 */}
+	<section class="mb-6">
+		<h1 class="text-90 relative mb-3 flex items-center text-2xl font-bold md:text-3xl">
+			<span class="mr-3 inline-block h-6 w-1 rounded-md bg-[var(--primary)]" />
+			介绍
+		</h1>
+		<p class="text-75 pl-4 text-sm leading-7 md:text-base">
+			巴拉巴拉：这里是占位自我介绍，热爱开源、全栈开发与折腾自托管服务，平时在这里记录技术笔记、实用工具与建站实践。欢迎在下方留言交流！
+		</p>
+	</section>
+
+	{/* 2x2 Bento 卡片区域 */}
+	<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+		{/* 技术栈 */}
+		<section class="flex flex-col gap-3 rounded-2xl border border-[var(--line-divider)] bg-[var(--btn-plain-bg-hover)]/40 p-5 transition">
+			<h2 class="text-90 flex items-center gap-2 text-lg font-bold">
+				<Icon name="material-symbols:code-blocks-outline-rounded" class="text-xl text-[var(--primary)]" />
+				技术栈
+			</h2>
+			<div class="flex flex-wrap gap-2">
+				{mockTechStack.map((tech) => (
+					<span class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--btn-regular-bg)] px-2.5 py-1 text-xs font-medium text-[var(--btn-content)] dark:text-white/80">
+						<Icon name={tech.icon} class="text-sm text-[var(--primary)]" />
+						{tech.name}
+					</span>
+				))}
+			</div>
+		</section>
+
+		{/* GH 统计 */}
+		<section class="flex flex-col gap-3 rounded-2xl border border-[var(--line-divider)] bg-[var(--btn-plain-bg-hover)]/40 p-5 transition">
+			<h2 class="text-90 flex items-center gap-2 text-lg font-bold">
+				<Icon name="fa6-brands:github" class="text-xl text-[var(--primary)]" />
+				GH 统计
+			</h2>
+			<div class="grid grid-cols-2 gap-2.5">
+				{mockGithubStats.map((stat) => (
+					<div class="rounded-xl bg-[var(--card-bg)]/80 px-3.5 py-2.5">
+						<div class="text-50 text-xs">{stat.label}</div>
+						<div class="mt-0.5 text-xl font-bold tabular-nums text-[var(--primary)]">
+							{stat.value}
+						</div>
+					</div>
+				))}
+			</div>
+		</section>
+
+		{/* 网站统计 */}
+		<section class="flex flex-col gap-3 rounded-2xl border border-[var(--line-divider)] bg-[var(--btn-plain-bg-hover)]/40 p-5 transition">
+			<h2 class="text-90 flex items-center gap-2 text-lg font-bold">
+				<Icon name="material-symbols:bar-chart-rounded" class="text-xl text-[var(--primary)]" />
+				网站统计
+			</h2>
+			<div class="grid grid-cols-2 gap-2.5">
+				{mockSiteStats.map((stat) => (
+					<div class="rounded-xl bg-[var(--card-bg)]/80 px-3.5 py-2.5">
+						<div class="text-50 text-xs">{stat.label}</div>
+						<div class="mt-0.5 text-lg font-bold tabular-nums text-[var(--primary)]">
+							{stat.value}
+						</div>
+					</div>
+				))}
+			</div>
+		</section>
+
+		{/* 提交热力图 */}
+		<section class="flex flex-col justify-between gap-3 rounded-2xl border border-[var(--line-divider)] bg-[var(--btn-plain-bg-hover)]/40 p-5 transition">
+			<h2 class="text-90 flex items-center gap-2 text-lg font-bold">
+				<Icon name="material-symbols:calendar-month-outline-rounded" class="text-xl text-[var(--primary)]" />
+				提交热力图
+			</h2>
+			<div class="overflow-x-auto pb-1">
+				<div class="grid min-w-[240px] grid-flow-col grid-rows-7 gap-1" role="img" aria-label="提交热力图">
+					{mockHeatmap.map((week) =>
+						week.map((level) => (
+							<span class={`aspect-square w-full min-w-[10px] rounded-[3px] ${levelClasses[level]}`} />
+						)),
+					)}
+				</div>
+			</div>
+			<div class="text-50 flex items-center justify-end gap-1.5 text-xs">
+				<span>少</span>
+				{levelClasses.map((cls) => (
+					<span class={`inline-block h-2.5 w-2.5 rounded-[2px] ${cls}`} />
+				))}
+				<span>多</span>
+			</div>
+		</section>
+	</div>
+</div>

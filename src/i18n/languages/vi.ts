@@ -14,7 +14,6 @@ export const vi: Translation = {
 	[Key.backup]: "Bản sao lưu",
 	[Key.backupDescription]: "URL trang dự phòng và phương thức triển khai",
 	[Key.backupUrl]: "URL dự phòng",
-	[Key.backupDeploymentEsa]: "Alibaba Cloud ESA Pages",
 	[Key.backupDeployment]: "Phương thức triển khai",
 	[Key.backupEmpty]: "Chưa có bản ghi sao lưu.",
 
@@ -23,7 +22,6 @@ export const vi: Translation = {
 	[Key.archive]: "Kho bài",
 	[Key.links]: "Liên kết",
 	[Key.linksDescription]: "Blog bạn bè và các trang được đề xuất",
-	[Key.apps]: "Ứng dụng",
 	[Key.other]: "Khác",
 	[Key.otherDescription]: "Các trang và tính năng khác của trang web",
 	[Key.search]: "Tìm kiếm",
@@ -54,7 +52,6 @@ export const vi: Translation = {
 	[Key.devUnavailable]: "Không khả dụng",
 	[Key.devRecentCommits]: "commit gần đây",
 	[Key.language]: "Ngôn ngữ",
-	[Key.languageLoading]: "Đang tải bản dịch…",
 	[Key.notFoundTitle]: "Không tìm thấy trang",
 	[Key.notFoundDescription]:
 		"Trang bạn đang tìm không tồn tại hoặc đã được di chuyển.",
@@ -187,25 +184,14 @@ export const vi: Translation = {
 	[Key.filesOrderDesc]: "Desc",
 	[Key.filesOrderAsc]: "Asc",
 
-	[Key.friendGithubDescription]:
-		"Nền tảng lưu trữ dự án phần mềm nguồn mở và riêng tư",
-	[Key.friendOpenAIDescription]: "Nền tảng nghiên cứu và sản phẩm AI",
-	[Key.friendBilibiliDescription]: "Cộng đồng video và nền tảng sáng tạo",
-	[Key.friendXDescription]: "Nền tảng mạng xã hội",
-	[Key.friendDiscordDescription]: "Nền tảng trò chuyện và cộng đồng phổ biến",
-	[Key.friendCloudflareDescription]: "Nền tảng hiệu năng và bảo mật web",
-	[Key.friendFeiqiDescription]: "Một chú cáo đang phát triển trò chơi",
-	[Key.friendEdgeCatDescription]: "Khi kể lại, nước mắt vẫn tuôn rơi",
 
 	[Key.tags]: "Thẻ",
 	[Key.categories]: "Danh mục",
-	[Key.recentPosts]: "Bài viết mới nhất",
 
 	[Key.comments]: "Bình luận",
 	[Key.commentsNotConfigured]:
 		"Đã bật bình luận nhưng CommentConfig.serverURL vẫn chưa được cấu hình.",
 
-	[Key.untitled]: "Không tiêu đề",
 	[Key.uncategorized]: "Chưa phân loại",
 	[Key.noTags]: "Chưa có thẻ",
 
@@ -228,24 +214,18 @@ export const vi: Translation = {
 	[Key.author]: "Tác giả",
 	[Key.publishedAt]: "Đăng vào lúc",
 	[Key.license]: "Giấy phép bản quyền",
-	[Key.allRightsReserved]: "Bảo lưu mọi quyền.",
-	[Key.poweredBy]: "Được xây dựng bằng",
-	[Key.siteSource]: "Mã nguồn trang web tại",
 	[Key.siteStatus]: "Trạng thái trang",
 	[Key.sitePostCount]: "Bài viết",
 	[Key.siteRunningDays]: "Số ngày hoạt động",
 	[Key.siteTotalWords]: "Tổng số từ",
 	[Key.siteLastUpdated]: "Cập nhật lần cuối",
 	[Key.announcement]: "Thông báo",
-	[Key.announcementContent]:
-		"Chào mừng bạn. Nội dung được cập nhật thường xuyên.",
 	[Key.days]: "ngày",
 	[Key.hours]: "giờ",
 	[Key.minutes]: "phút",
 	[Key.seconds]: "giây",
 	[Key.footerBuiltWith]: "Trang này được xây dựng bằng",
 	[Key.footerLicense]: "Trừ khi có ghi chú khác, nội dung dùng giấy phép",
-	[Key.footerThanks]: "Cảm ơn bạn đã ghé thăm",
 	[Key.novels]: "Tiểu thuyết",
 	[Key.novelsDescription]: "Đọc truyện dài kỳ và các chương",
 	[Key.novelsEmpty]: "Chưa có tiểu thuyết.",

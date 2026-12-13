@@ -2,6 +2,7 @@ import { unified } from "@astrojs/markdown-remark";
 import sitemap from "@astrojs/sitemap";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import mdx from "@astrojs/mdx";
 import svelte from "@astrojs/svelte";
 import { pluginCollapsibleSections } from "@expressive-code/plugin-collapsible-sections";
 import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
@@ -18,7 +19,7 @@ import remarkDirective from "remark-directive"; /* Handle directives */
 import remarkGithubAdmonitionsToDirectives from "remark-github-admonitions-to-directives";
 import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
-import { expressiveCodeConfig } from "./src/config.ts";
+import { expressiveCodeConfig, siteConfig } from "./src/config.ts";
 import {
 	ALL_PREFIXED_LOCALES,
 	PREFIXED_LOCALES,
@@ -34,7 +35,7 @@ import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { iconifyOffline } from "./src/plugins/vite-iconify-offline.mjs";
 
-const site = process.env.SITE || "https://zjh.li";
+const site = process.env.SITE || siteConfig.url || "https://example.com";
 const base = process.env.SITE_BASE || process.env.BASE_PATH || "/";
 
 const ALL_LOCALE_DIRS = new Set(ALL_PREFIXED_LOCALES);
@@ -122,6 +123,7 @@ export default defineConfig({
 		inlineStylesheets: "auto",
 	},
 	integrations: [
+		mdx(),
 		sitemap({
 			i18n: {
 				defaultLocale: "zh-cn",

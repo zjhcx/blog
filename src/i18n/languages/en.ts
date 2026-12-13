@@ -14,7 +14,6 @@ export const en: Translation = {
 	[Key.backup]: "Backups",
 	[Key.backupDescription]: "Backup site URLs and deployment methods",
 	[Key.backupUrl]: "Backup URL",
-	[Key.backupDeploymentEsa]: "Alibaba Cloud ESA Pages",
 	[Key.backupDeployment]: "Deployment method",
 	[Key.backupEmpty]: "No backup records yet.",
 
@@ -23,7 +22,6 @@ export const en: Translation = {
 	[Key.archive]: "Archive",
 	[Key.links]: "Links",
 	[Key.linksDescription]: "Friends' blogs and recommended sites",
-	[Key.apps]: "Apps",
 	[Key.other]: "Other",
 	[Key.otherDescription]: "More pages and site features",
 	[Key.search]: "Search",
@@ -54,7 +52,6 @@ export const en: Translation = {
 	[Key.devUnavailable]: "Unavailable",
 	[Key.devRecentCommits]: "recent commits",
 	[Key.language]: "Language",
-	[Key.languageLoading]: "Loading translation…",
 	[Key.notFoundTitle]: "Page not found",
 	[Key.notFoundDescription]:
 		"The page you are looking for does not exist or has been moved.",
@@ -187,25 +184,14 @@ export const en: Translation = {
 	[Key.filesOrderDesc]: "Desc",
 	[Key.filesOrderAsc]: "Asc",
 
-	[Key.friendGithubDescription]:
-		"A hosting platform for open-source and private software projects",
-	[Key.friendOpenAIDescription]: "AI research and product platform",
-	[Key.friendBilibiliDescription]: "Video community and creative platform",
-	[Key.friendXDescription]: "Social networking platform",
-	[Key.friendDiscordDescription]: "A popular chat and community platform",
-	[Key.friendCloudflareDescription]: "Web performance and security platform",
-	[Key.friendFeiqiDescription]: "A fox developing games",
-	[Key.friendEdgeCatDescription]: "As the tale is told, tears still pour",
 
 	[Key.tags]: "Tags",
 	[Key.categories]: "Categories",
-	[Key.recentPosts]: "Recent Posts",
 
 	[Key.comments]: "Comments",
 	[Key.commentsNotConfigured]:
 		"Comments are enabled, but CommentConfig.serverURL is not configured yet.",
 
-	[Key.untitled]: "Untitled",
 	[Key.uncategorized]: "Uncategorized",
 	[Key.noTags]: "No Tags",
 
@@ -228,23 +214,18 @@ export const en: Translation = {
 	[Key.author]: "Author",
 	[Key.publishedAt]: "Published at",
 	[Key.license]: "License",
-	[Key.allRightsReserved]: "All Rights Reserved.",
-	[Key.poweredBy]: "Powered by",
-	[Key.siteSource]: "Source available on",
 	[Key.siteStatus]: "Site Status",
 	[Key.sitePostCount]: "Posts",
 	[Key.siteRunningDays]: "Days Online",
 	[Key.siteTotalWords]: "Total Words",
 	[Key.siteLastUpdated]: "Last Updated",
 	[Key.announcement]: "Announcement",
-	[Key.announcementContent]: "Welcome. New content is added regularly.",
 	[Key.days]: "days",
 	[Key.hours]: "hours",
 	[Key.minutes]: "minutes",
 	[Key.seconds]: "seconds",
 	[Key.footerBuiltWith]: "This site is built with",
 	[Key.footerLicense]: "Unless otherwise noted, content is licensed under",
-	[Key.footerThanks]: "Thanks for visiting",
 	[Key.novels]: "Novels",
 	[Key.novelsDescription]: "Read serialized stories and browse their chapters",
 	[Key.novelsEmpty]: "No novels yet.",

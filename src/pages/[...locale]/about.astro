@@ -1,8 +1,9 @@
 ---
-import { getAllLocaleRestParams, getLocaleFromPath } from "@/i18n/locales";
-import { getEntry, render } from "astro:content";
+import { render } from "astro:content";
 import Markdown from "@components/misc/Markdown.astro";
 import WalineComments from "@components/WalineComments.astro";
+import { getAllLocaleRestParams, getLocaleFromPath } from "@/i18n/locales";
+import { getLocalizedSpec } from "@utils/content-utils";
 import I18nKey from "../../i18n/i18nKey";
 import { i18n } from "../../i18n/translation";
 import MainGridLayout from "../../layouts/MainGridLayout.astro";
@@ -12,9 +13,7 @@ export function getStaticPaths() {
 }
 
 const currentLang = getLocaleFromPath(Astro.url.pathname);
-
-
-const aboutPost = await getEntry("spec", "about");
+const aboutPost = await getLocalizedSpec("about", currentLang);
 
 if (!aboutPost) {
 	throw new Error("About page content not found");

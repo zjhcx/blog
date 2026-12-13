@@ -1,6 +1,7 @@
 import I18nKey from "./i18n/i18nKey";
 import type {
 	AnalyticsConfig,
+	BackupConfig,
 	BangumiConfig as BangumiConfigType,
 	CommentConfig as CommentConfigType,
 	CustomHtmlConfig as CustomHtmlConfigType,
@@ -28,6 +29,8 @@ export const siteConfig: SiteConfig = {
 	subtitle: "开源项目与自托管笔记",
 	description:
 		"Chenxi 的个人博客，记录开源项目、自托管服务和建站实践，包括 GitHub 工具、短链接、域名配置与 CDN 加速。",
+	url: "https://zjh.li", // 默认站点地址（可被环境变量 SITE 覆盖）
+	repoUrl: "https://github.com/zjhcx/blog", // 页脚展示的开源仓库地址，留空则不显示
 	lang: "zh_CN", // 语言代码, e.g. 'en', 'zh_CN', 'ja', etc.
 	themeColor: {
 		hue: 250, // Default hue for the theme color, from 0 to 360. e.g. red: 0, teal: 200, cyan: 250, pink: 345
@@ -61,6 +64,37 @@ export const siteConfig: SiteConfig = {
 // 被禁用的语言不会生成静态页面、不会出现在语言切换器、hreflang 与 sitemap.xml 中。
 export const i18nConfig: I18nConfig = {
 	disabled: ["es", "th", "vi", "tr", "id"],
+};
+
+// 备份页部署平台展示配置（支持内置图标 esa / cloudflare / edgeone / vercel / netlify，或任意 Iconify 图标名）。
+export const backupConfig: BackupConfig = {
+	deployments: {
+		"Cloudflare Pages": {
+			label: "Cloudflare Pages",
+			icon: "cloudflare",
+			color: "#F38020",
+		},
+		"Alibaba Cloud ESA Pages": {
+			label: "Alibaba Cloud ESA Pages",
+			i18nKey: "backupDeploymentEsa",
+			icon: "esa",
+			color: "#FF6A00",
+		},
+		"EdgeOne Pages": {
+			label: "EdgeOne Pages",
+			icon: "edgeone",
+			color: "#0052D9",
+		},
+		Vercel: {
+			label: "Vercel",
+			icon: "vercel",
+		},
+		Netlify: {
+			label: "Netlify",
+			icon: "netlify",
+			color: "#00C7B7",
+		},
+	},
 };
 
 // 两种统计可独立开启；关闭或缺少必要参数时不加载对应脚本。
@@ -208,7 +242,7 @@ export const navBarConfig: NavBarConfig = {
 			name: "应用",
 			url: "https://zcx.app",
 			external: true,
-			i18nKey: I18nKey.apps,
+			i18nKey: "apps",
 		},
 		{
 			name: "其他",
@@ -225,28 +259,28 @@ export const linksConfig: FriendLink[] = [
 		url: "https://github.com",
 		avatar: "https://github.com/github.png",
 		desc: "GitHub 是一个面向开源及私有软件项目的托管平台",
-		descI18nKey: I18nKey.friendGithubDescription,
+		descI18nKey: "friendGithubDescription",
 	},
 	{
 		name: "OpenAI",
 		url: "https://openai.com",
 		avatar: "https://github.com/openai.png",
 		desc: "ChatGPT",
-		descI18nKey: I18nKey.friendOpenAIDescription,
+		descI18nKey: "friendOpenAIDescription",
 	},
 	{
 		name: "哔哩哔哩",
 		url: "https://www.bilibili.com",
 		avatar: "https://www.bilibili.com/favicon.ico",
 		desc: "哔哩哔哩",
-		descI18nKey: I18nKey.friendBilibiliDescription,
+		descI18nKey: "friendBilibiliDescription",
 	},
 	{
 		name: "X",
 		url: "https://x.com",
 		avatar: "https://x.com/favicon.ico",
 		desc: "社交平台",
-		descI18nKey: I18nKey.friendXDescription,
+		descI18nKey: "friendXDescription",
 	},
 	{
 		name: "Discord",
@@ -254,28 +288,28 @@ export const linksConfig: FriendLink[] = [
 		avatar:
 			"https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/62fddf0fde45a8baedcc7ee5_847541504914fd33810e70a0ea73177e%20(2)-1.png",
 		desc: "Discord 是一个流行的聊天和社交平台",
-		descI18nKey: I18nKey.friendDiscordDescription,
+		descI18nKey: "friendDiscordDescription",
 	},
 	{
 		name: "Cloudflare",
 		url: "https://cloudflare.com",
 		avatar: "https://cloudflare.com/favicon.ico",
 		desc: "赛博活佛",
-		descI18nKey: I18nKey.friendCloudflareDescription,
+		descI18nKey: "friendCloudflareDescription",
 	},
 	{
 		name: "飞起的小窝",
 		url: "https://feiqi3.cn",
 		avatar: "https://pic.feiqi3.cn/blogPic/avatar_feiqi3.png",
 		desc: "在开发游戏的狐狸",
-		descI18nKey: I18nKey.friendFeiqiDescription,
+		descI18nKey: "friendFeiqiDescription",
 	},
 	{
 		name: "EdgeCat",
 		url: "https://catp.cc",
 		avatar: "https://file.catp.cc/avatar.png",
 		desc: "说时依旧，有泪如倾",
-		descI18nKey: I18nKey.friendEdgeCatDescription,
+		descI18nKey: "friendEdgeCatDescription",
 	},
 	{
 		name: "ahyun的爱孤岛",

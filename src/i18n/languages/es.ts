@@ -14,7 +14,6 @@ export const es: Translation = {
 	[Key.backup]: "Copias de seguridad",
 	[Key.backupDescription]: "URL de sitios de respaldo y métodos de despliegue",
 	[Key.backupUrl]: "URL de respaldo",
-	[Key.backupDeploymentEsa]: "Alibaba Cloud ESA Pages",
 	[Key.backupDeployment]: "Método de despliegue",
 	[Key.backupEmpty]: "Todavía no hay registros de respaldo.",
 
@@ -23,7 +22,6 @@ export const es: Translation = {
 	[Key.archive]: "Archivo",
 	[Key.links]: "Enlaces",
 	[Key.linksDescription]: "Blogs de amigos y sitios recomendados",
-	[Key.apps]: "Aplicaciones",
 	[Key.other]: "Otros",
 	[Key.otherDescription]: "Más páginas y funciones del sitio",
 	[Key.search]: "Buscar",
@@ -54,7 +52,6 @@ export const es: Translation = {
 	[Key.devUnavailable]: "No disponible",
 	[Key.devRecentCommits]: "commits recientes",
 	[Key.language]: "Idioma",
-	[Key.languageLoading]: "Cargando traducción…",
 	[Key.notFoundTitle]: "Página no encontrada",
 	[Key.notFoundDescription]: "La página que buscas no existe o se ha movido.",
 	[Key.notFoundBackHome]: "Volver al inicio",
@@ -187,27 +184,14 @@ export const es: Translation = {
 	[Key.filesOrderDesc]: "Desc",
 	[Key.filesOrderAsc]: "Asc",
 
-	[Key.friendGithubDescription]:
-		"Plataforma de alojamiento para proyectos de software abiertos y privados",
-	[Key.friendOpenAIDescription]:
-		"Plataforma de investigación y productos de IA",
-	[Key.friendBilibiliDescription]: "Comunidad de video y plataforma creativa",
-	[Key.friendXDescription]: "Plataforma social",
-	[Key.friendDiscordDescription]: "Plataforma popular de chat y comunidades",
-	[Key.friendCloudflareDescription]:
-		"Plataforma de rendimiento y seguridad web",
-	[Key.friendFeiqiDescription]: "Un zorro que desarrolla videojuegos",
-	[Key.friendEdgeCatDescription]: "Al contarlo, las lágrimas aún se derraman",
 
 	[Key.tags]: "Etiquetas",
 	[Key.categories]: "Categorías",
-	[Key.recentPosts]: "Publicaciones recientes",
 
 	[Key.comments]: "Comentarios",
 	[Key.commentsNotConfigured]:
 		"Los comentarios están habilitados, pero CommentConfig.serverURL aún no está configurado.",
 
-	[Key.untitled]: "Sin título",
 	[Key.uncategorized]: "Sin categoría",
 	[Key.noTags]: "Sin etiquetas",
 
@@ -230,17 +214,12 @@ export const es: Translation = {
 	[Key.author]: "Autor",
 	[Key.publishedAt]: "Publicado el",
 	[Key.license]: "Licencia",
-	[Key.allRightsReserved]: "Todos los derechos reservados.",
-	[Key.poweredBy]: "Desarrollado con",
-	[Key.siteSource]: "Código fuente disponible en",
 	[Key.siteStatus]: "Estado del sitio",
 	[Key.sitePostCount]: "Publicaciones",
 	[Key.siteRunningDays]: "Días en línea",
 	[Key.siteTotalWords]: "Palabras totales",
 	[Key.siteLastUpdated]: "Última actualización",
 	[Key.announcement]: "Anuncio",
-	[Key.announcementContent]:
-		"Bienvenido. El contenido se actualiza regularmente.",
 	[Key.days]: "días",
 	[Key.hours]: "horas",
 	[Key.minutes]: "minutos",
@@ -248,7 +227,6 @@ export const es: Translation = {
 	[Key.footerBuiltWith]: "Este sitio está creado con",
 	[Key.footerLicense]:
 		"Salvo indicación contraria, el contenido usa la licencia",
-	[Key.footerThanks]: "Gracias por visitar el sitio",
 	[Key.novels]: "Novelas",
 	[Key.novelsDescription]: "Lee historias serializadas y sus capítulos",
 	[Key.novelsEmpty]: "Aún no hay novelas.",

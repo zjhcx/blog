@@ -14,7 +14,6 @@ export const ja: Translation = {
 	[Key.backup]: "バックアップ",
 	[Key.backupDescription]: "バックアップサイトの URL とデプロイ方法",
 	[Key.backupUrl]: "バックアップ URL",
-	[Key.backupDeploymentEsa]: "Alibaba Cloud ESA Pages",
 	[Key.backupDeployment]: "デプロイ方法",
 	[Key.backupEmpty]: "バックアップの記録はまだありません。",
 
@@ -23,7 +22,6 @@ export const ja: Translation = {
 	[Key.archive]: "アーカイブ",
 	[Key.links]: "リンク",
 	[Key.linksDescription]: "友人のブログとおすすめサイト",
-	[Key.apps]: "アプリ",
 	[Key.other]: "その他",
 	[Key.otherDescription]: "その他のページとサイト機能",
 	[Key.search]: "検索",
@@ -53,7 +51,6 @@ export const ja: Translation = {
 	[Key.devUnavailable]: "利用できません",
 	[Key.devRecentCommits]: "件の最近のコミット",
 	[Key.language]: "言語",
-	[Key.languageLoading]: "翻訳を読み込んでいます…",
 	[Key.notFoundTitle]: "ページが見つかりません",
 	[Key.notFoundDescription]: "お探しのページは存在しないか、移動されました。",
 	[Key.notFoundBackHome]: "ホームに戻る",
@@ -185,28 +182,14 @@ export const ja: Translation = {
 	[Key.filesOrderDesc]: "Desc",
 	[Key.filesOrderAsc]: "Asc",
 
-	[Key.friendGithubDescription]:
-		"オープンソースと非公開ソフトウェアプロジェクトのホスティングプラットフォーム",
-	[Key.friendOpenAIDescription]: "AI の研究とプロダクトのプラットフォーム",
-	[Key.friendBilibiliDescription]:
-		"動画コミュニティとクリエイティブプラットフォーム",
-	[Key.friendXDescription]: "ソーシャルネットワーキングプラットフォーム",
-	[Key.friendDiscordDescription]:
-		"人気のチャットとコミュニティプラットフォーム",
-	[Key.friendCloudflareDescription]:
-		"Web パフォーマンスとセキュリティのプラットフォーム",
-	[Key.friendFeiqiDescription]: "ゲームを開発しているキツネ",
-	[Key.friendEdgeCatDescription]: "語れば今も、涙があふれる",
 
 	[Key.tags]: "タグ",
 	[Key.categories]: "カテゴリ",
-	[Key.recentPosts]: "最近の投稿",
 
 	[Key.comments]: "コメント",
 	[Key.commentsNotConfigured]:
 		"コメントは有効ですが、CommentConfig.serverURL がまだ設定されていません。",
 
-	[Key.untitled]: "タイトルなし",
 	[Key.uncategorized]: "カテゴリなし",
 	[Key.noTags]: "タグなし",
 
@@ -229,24 +212,18 @@ export const ja: Translation = {
 	[Key.author]: "作者",
 	[Key.publishedAt]: "公開日",
 	[Key.license]: "ライセンス",
-	[Key.allRightsReserved]: "全著作権所有。",
-	[Key.poweredBy]: "Powered by",
-	[Key.siteSource]: "このサイトのソースは",
 	[Key.siteStatus]: "サイト状況",
 	[Key.sitePostCount]: "記事数",
 	[Key.siteRunningDays]: "運営日数",
 	[Key.siteTotalWords]: "総文字数",
 	[Key.siteLastUpdated]: "最終更新",
 	[Key.announcement]: "お知らせ",
-	[Key.announcementContent]:
-		"ご訪問ありがとうございます。コンテンツは随時更新されます。",
 	[Key.days]: "日",
 	[Key.hours]: "時間",
 	[Key.minutes]: "分",
 	[Key.seconds]: "秒",
 	[Key.footerBuiltWith]: "このサイトの構築：",
 	[Key.footerLicense]: "特記のないコンテンツのライセンス：",
-	[Key.footerThanks]: "ご訪問ありがとうございます",
 	[Key.novels]: "小説",
 	[Key.novelsDescription]: "連載作品と章を読む",
 	[Key.novelsEmpty]: "小説はまだありません。",

@@ -40,7 +40,6 @@ export function getCurrentLanguage(): SupportedLanguage {
 
 export const language: Writable<SupportedLanguage> =
 	writable<SupportedLanguage>(DEFAULT_LOCALE);
-export const languageLoading: Writable<boolean> = writable(false);
 
 async function loadTranslation(lang: SupportedLanguage): Promise<Translation> {
 	const cached = translations.get(lang);

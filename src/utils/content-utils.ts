@@ -1,4 +1,4 @@
-import { type CollectionEntry, getCollection } from "astro:content";
+import { type CollectionEntry, getCollection, getEntry } from "astro:content";
 import I18nKey from "@i18n/i18nKey";
 import {
 	DEFAULT_LOCALE,
@@ -18,6 +18,19 @@ export function isTranslatedPostId(id: string): boolean {
 export function getCanonicalPostId(id: string): string {
 	if (!isTranslatedPostId(id)) return id;
 	return id.slice(id.indexOf("/") + 1);
+}
+
+export async function getLocalizedSpec(
+	slug: string,
+	lang: SupportedLanguage = DEFAULT_LOCALE,
+): Promise<CollectionEntry<"spec"> | undefined> {
+	const cleanSlug = slug.replace(/^\/+|\/+$/g, "");
+	const localePrefix = getLocalePrefix(lang);
+	if (localePrefix) {
+		const translated = await getEntry("spec", `${localePrefix}/${cleanSlug}`);
+		if (translated) return translated;
+	}
+	return getEntry("spec", cleanSlug);
 }
 
 export function getCategoryUrl(

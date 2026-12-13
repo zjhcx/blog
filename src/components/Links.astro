@@ -1,4 +1,5 @@
 ---
+import { contentI18n } from "@i18n/content";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { getLocaleFromPath } from "@/i18n/locales";
@@ -44,11 +45,8 @@ const currentLang = getLocaleFromPath(Astro.url.pathname);
 
 					<div class="friend-card-content friend-info">
 						<h2 class="friend-card-name">{friend.name}</h2>
-						<p
-							class="friend-card-description text-50"
-							data-i18n-key={friend.descI18nKey}
-						>
-							{friend.descI18nKey ? i18n(friend.descI18nKey, currentLang) : friend.desc}
+						<p class="friend-card-description text-50">
+							{friend.descI18nKey ? contentI18n(friend.descI18nKey, currentLang, friend.desc) : friend.desc}
 						</p>
 					</div>
 				</a>

@@ -3,12 +3,13 @@ import { Icon } from "astro-icon/components";
 import { navBarConfig, siteConfig } from "../config";
 import { LinkPresets } from "../constants/link-presets";
 import I18nKey from "../i18n/i18nKey";
+import { contentI18n } from "../i18n/content";
 import {
 	getLocaleFromPath,
 	localizePathname,
 	supportedLanguages,
 } from "../i18n/locales";
-import { i18n } from "../i18n/translation";
+import { getTranslation, i18n } from "../i18n/translation";
 import { LinkPreset, type NavBarLink } from "../types/config";
 import { localeUrl, url } from "../utils/url-utils";
 import LanguageSwitch from "./LanguageSwitch.svelte";
@@ -20,12 +21,21 @@ import NavMenuPanel from "./widget/NavMenuPanel.astro";
 const className = Astro.props.class;
 const currentLang = getLocaleFromPath(Astro.url.pathname);
 
+const templateTranslations = getTranslation(currentLang) as Record<
+	string,
+	string
+>;
+
 let links: NavBarLink[] = navBarConfig.links.map(
 	(item: NavBarLink | LinkPreset): NavBarLink => {
 		const resolved = typeof item === "number" ? LinkPresets[item] : item;
+		const key = resolved.i18nKey;
+		const name = key
+			? templateTranslations[key] ?? contentI18n(key, currentLang, resolved.name)
+			: resolved.name;
 		return {
 			...resolved,
-			name: resolved.i18nKey ? i18n(resolved.i18nKey, currentLang) : resolved.name,
+			name,
 		};
 	},
 );

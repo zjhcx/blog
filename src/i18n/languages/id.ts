@@ -14,7 +14,6 @@ export const id: Translation = {
 	[Key.backup]: "Cadangan",
 	[Key.backupDescription]: "URL situs cadangan dan metode penerapan",
 	[Key.backupUrl]: "URL cadangan",
-	[Key.backupDeploymentEsa]: "Alibaba Cloud ESA Pages",
 	[Key.backupDeployment]: "Metode penerapan",
 	[Key.backupEmpty]: "Belum ada catatan cadangan.",
 
@@ -23,7 +22,6 @@ export const id: Translation = {
 	[Key.archive]: "Arsip",
 	[Key.links]: "Tautan",
 	[Key.linksDescription]: "Blog teman dan situs rekomendasi",
-	[Key.apps]: "Aplikasi",
 	[Key.other]: "Lainnya",
 	[Key.otherDescription]: "Halaman dan fitur situs lainnya",
 	[Key.search]: "Cari",
@@ -54,7 +52,6 @@ export const id: Translation = {
 	[Key.devUnavailable]: "Tidak tersedia",
 	[Key.devRecentCommits]: "commit terbaru",
 	[Key.language]: "Bahasa",
-	[Key.languageLoading]: "Memuat terjemahan…",
 	[Key.notFoundTitle]: "Halaman tidak ditemukan",
 	[Key.notFoundDescription]:
 		"Halaman yang Anda cari tidak ada atau telah dipindahkan.",
@@ -187,25 +184,14 @@ export const id: Translation = {
 	[Key.filesOrderDesc]: "Desc",
 	[Key.filesOrderAsc]: "Asc",
 
-	[Key.friendGithubDescription]:
-		"Platform hosting untuk proyek perangkat lunak terbuka dan privat",
-	[Key.friendOpenAIDescription]: "Platform riset dan produk AI",
-	[Key.friendBilibiliDescription]: "Komunitas video dan platform kreatif",
-	[Key.friendXDescription]: "Platform jejaring sosial",
-	[Key.friendDiscordDescription]: "Platform chat dan komunitas populer",
-	[Key.friendCloudflareDescription]: "Platform performa dan keamanan web",
-	[Key.friendFeiqiDescription]: "Seekor rubah yang mengembangkan gim",
-	[Key.friendEdgeCatDescription]: "Saat diceritakan, air mata masih mengalir",
 
 	[Key.tags]: "Tag",
 	[Key.categories]: "Kategori",
-	[Key.recentPosts]: "Postingan Terbaru",
 
 	[Key.comments]: "Komentar",
 	[Key.commentsNotConfigured]:
 		"Komentar sudah diaktifkan, tetapi CommentConfig.serverURL belum dikonfigurasi.",
 
-	[Key.untitled]: "Tanpa Judul",
 	[Key.uncategorized]: "Tanpa Kategori",
 	[Key.noTags]: "Tanpa Tag",
 
@@ -228,24 +214,18 @@ export const id: Translation = {
 	[Key.author]: "Penulis",
 	[Key.publishedAt]: "Diterbitkan pada",
 	[Key.license]: "Lisensi",
-	[Key.allRightsReserved]: "Hak cipta dilindungi.",
-	[Key.poweredBy]: "Didukung oleh",
-	[Key.siteSource]: "Sumber situs tersedia di",
 	[Key.siteStatus]: "Status Situs",
 	[Key.sitePostCount]: "Postingan",
 	[Key.siteRunningDays]: "Hari Aktif",
 	[Key.siteTotalWords]: "Jumlah Kata",
 	[Key.siteLastUpdated]: "Terakhir Diperbarui",
 	[Key.announcement]: "Pengumuman",
-	[Key.announcementContent]:
-		"Selamat datang. Konten diperbarui secara berkala.",
 	[Key.days]: "hari",
 	[Key.hours]: "jam",
 	[Key.minutes]: "menit",
 	[Key.seconds]: "detik",
 	[Key.footerBuiltWith]: "Situs ini dibuat dengan",
 	[Key.footerLicense]: "Kecuali dinyatakan lain, konten berlisensi",
-	[Key.footerThanks]: "Terima kasih telah berkunjung",
 	[Key.novels]: "Novel",
 	[Key.novelsDescription]: "Baca cerita berseri dan babnya",
 	[Key.novelsEmpty]: "Belum ada novel.",

@@ -5,6 +5,8 @@ export type SiteConfig = {
 	title: string;
 	subtitle: string;
 	description?: string;
+	url?: string;
+	repoUrl?: string;
 
 	lang:
 		| "en"
@@ -42,6 +44,17 @@ export type SiteConfig = {
 
 export type I18nConfig = {
 	disabled: string[];
+};
+
+export type BackupDeploymentOption = {
+	label?: string;
+	i18nKey?: string;
+	icon?: "esa" | "cloudflare" | "edgeone" | "vercel" | "netlify" | (string & {});
+	color?: string;
+};
+
+export type BackupConfig = {
+	deployments: Record<string, BackupDeploymentOption>;
 };
 
 export type AnalyticsConfig = {
@@ -89,7 +102,7 @@ export type NavBarLink = {
 	name: string;
 	url: string;
 	external?: boolean;
-	i18nKey?: I18nKey;
+	i18nKey?: I18nKey | string;
 };
 
 export type NavBarConfig = {
@@ -101,7 +114,7 @@ export type FriendLink = {
 	url: string;
 	avatar: string;
 	desc: string;
-	descI18nKey?: I18nKey;
+	descI18nKey?: string;
 };
 
 export type LinksPageConfig = {

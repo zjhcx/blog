@@ -1,9 +1,11 @@
 ---
-import { getAllLocaleRestParams, getLocaleFromPath } from "@/i18n/locales";
 import { Icon } from "astro-icon/components";
 import AlibabaCloudLogo from "@/assets/svg/alibaba-cloud.svg";
+import { backupConfig } from "@/config";
 import records from "@/data/backups.json";
+import { contentI18n } from "@/i18n/content";
 import I18nKey from "@/i18n/i18nKey";
+import { getAllLocaleRestParams, getLocaleFromPath } from "@/i18n/locales";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 
@@ -21,77 +23,107 @@ type BackupRecord = {
 	providerSize?: string;
 	domainOwnership?: string;
 };
+
 function domainOwnershipKey(ownership: string | undefined): I18nKey {
 	if (ownership === "owned") return I18nKey.backupDomainOwned;
 	if (ownership === "shared") return I18nKey.backupDomainShared;
 	return I18nKey.backupDomainUnknown;
 }
+
 function providerSizeKey(size: string | undefined): I18nKey {
 	if (size === "large") return I18nKey.backupLargeProvider;
 	if (size === "small") return I18nKey.backupSmallProvider;
 	return I18nKey.backupProviderUnknown;
 }
+
+function resolveDeployment(name: string) {
+	const opt = backupConfig.deployments[name];
+	const label = opt?.i18nKey
+		? contentI18n(opt.i18nKey, currentLang, opt.label || name)
+		: (opt?.label || name);
+	return {
+		label,
+		icon: opt?.icon,
+		color: opt?.color,
+	};
+}
+
 const backups: BackupRecord[] = records;
 ---
 
 <MainGridLayout title={i18n(I18nKey.backup, currentLang)} description={i18n(I18nKey.backupDescription, currentLang)}>
 	<div class="flex flex-col gap-4 text-90">
 		<header class="card-base p-6">
-			<h1 class="text-2xl font-bold mb-2" data-i18n-key={I18nKey.backup}>{i18n(I18nKey.backup, currentLang)}</h1>
-			<p class="text-50" data-i18n-key={I18nKey.backupDescription}>{i18n(I18nKey.backupDescription, currentLang)}</p>
+			<h1 class="text-2xl font-bold mb-2">{i18n(I18nKey.backup, currentLang)}</h1>
+			<p class="text-50">{i18n(I18nKey.backupDescription, currentLang)}</p>
 		</header>
 		<section class="card-base p-6">
 			{backups.length === 0 ? (
-				<p class="text-50" data-i18n-key={I18nKey.backupEmpty}>{i18n(I18nKey.backupEmpty, currentLang)}</p>
+				<p class="text-50">{i18n(I18nKey.backupEmpty, currentLang)}</p>
 			) : (
 				<div class="overflow-x-auto">
 					<table class="w-full text-left">
 						<thead>
 							<tr>
-								<th scope="col" class="p-3" data-i18n-key={I18nKey.backupUrl}>{i18n(I18nKey.backupUrl, currentLang)}</th>
-								<th scope="col" class="p-3" data-i18n-key={I18nKey.backupDeployment}>{i18n(I18nKey.backupDeployment, currentLang)}</th>
-								<th scope="col" class="p-3" data-i18n-key={I18nKey.backupProviderSize}>{i18n(I18nKey.backupProviderSize, currentLang)}</th>
-								<th scope="col" class="p-3" data-i18n-key={I18nKey.backupDomain}>{i18n(I18nKey.backupDomain, currentLang)}</th>
+								<th scope="col" class="p-3">{i18n(I18nKey.backupUrl, currentLang)}</th>
+								<th scope="col" class="p-3">{i18n(I18nKey.backupDeployment, currentLang)}</th>
+								<th scope="col" class="p-3">{i18n(I18nKey.backupProviderSize, currentLang)}</th>
+								<th scope="col" class="p-3">{i18n(I18nKey.backupDomain, currentLang)}</th>
 							</tr>
 						</thead>
 						<tbody>
-							{backups.map((backup) => (
-								<tr>
-									<td class="p-3 break-all">
-										{ /^https?:\/\//i.test(backup.url) ? (
-											<a class="link" href={backup.url} target="_blank" rel="noopener noreferrer">{backup.url}</a>
-										) : backup.url }
-									</td>
-									<td class="p-3 text-75">
-										<div class="flex items-center gap-2">
-											{backup.deployment === "Cloudflare Pages" && (
-												<Icon name="fa6-brands:cloudflare" class="h-6 w-6 shrink-0" style="color: #F38020" aria-hidden="true" />
-											)}
-											{backup.deployment === "Alibaba Cloud ESA Pages" && (
-												<AlibabaCloudLogo class="h-6 w-6 shrink-0" style="color: #FF6A00" aria-hidden="true" focusable="false" />
-											)}
-											{backup.deployment === "Vercel" && (
-												<svg class="h-6 w-6 shrink-0 text-black dark:text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-													<path d="M12 3 24 24H0Z" />
-												</svg>
-											)}
-											<span class="whitespace-pre-wrap" data-i18n-key={backup.deployment === "Alibaba Cloud ESA Pages" ? I18nKey.backupDeploymentEsa : undefined}>
-												{backup.deployment === "Alibaba Cloud ESA Pages" ? i18n(I18nKey.backupDeploymentEsa, currentLang) : backup.deployment}
+							{backups.map((backup) => {
+								const dep = resolveDeployment(backup.deployment);
+								const iconStyle = dep.color ? `color: ${dep.color}` : undefined;
+								return (
+									<tr>
+										<td class="p-3 break-all">
+											{ /^https?:\/\//i.test(backup.url) ? (
+												<a class="link" href={backup.url} target="_blank" rel="noopener noreferrer">{backup.url}</a>
+											) : backup.url }
+										</td>
+										<td class="p-3 text-75">
+											<div class="flex items-center gap-2">
+												{dep.icon === "cloudflare" && (
+													<Icon name="fa6-brands:cloudflare" class="h-6 w-6 shrink-0" style={iconStyle} aria-hidden="true" />
+												)}
+												{dep.icon === "esa" && (
+													<AlibabaCloudLogo class="h-6 w-6 shrink-0" style={iconStyle} aria-hidden="true" focusable="false" />
+												)}
+												{dep.icon === "vercel" && (
+													<svg class="h-6 w-6 shrink-0 text-black dark:text-white" style={iconStyle} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+														<path d="M12 3 24 24H0Z" />
+													</svg>
+												)}
+												{dep.icon === "netlify" && (
+													<svg class="h-6 w-6 shrink-0" style={iconStyle} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+														<path d="M16.9 10.6 13.4 7.1l1.2-1.2 4.7 4.7-4.7 4.7-1.2-1.2 3.5-3.5Zm-9.8 0 3.5 3.5-1.2 1.2L4.7 10.6l4.7-4.7 1.2 1.2-3.5 3.5ZM12 2l2.1 2.1L12 6.2 9.9 4.1 12 2Zm0 15.8 2.1 2.1L12 22l-2.1-2.1 2.1-2.1Z" />
+													</svg>
+												)}
+												{dep.icon === "edgeone" && (
+													<svg class="h-6 w-6 shrink-0" style={iconStyle} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+														<path d="M12 2 3 6.5v11L12 22l9-4.5v-11L12 2Zm0 2.3 6.4 3.2L12 10.7 5.6 7.5 12 4.3ZM5 9.4l6 3v6.8l-6-3V9.4Zm14 0v6.8l-6 3v-6.8l6-3Z" />
+													</svg>
+												)}
+												{dep.icon && dep.icon.includes(":") && (
+													<Icon name={dep.icon} class="h-6 w-6 shrink-0" style={iconStyle} aria-hidden="true" />
+												)}
+												<span class="whitespace-pre-wrap">{dep.label}</span>
+											</div>
+										</td>
+										<td class="p-3">
+											<span class="inline-flex rounded-full border border-current px-3 py-1 text-sm text-75 whitespace-nowrap">
+												{i18n(providerSizeKey(backup.providerSize), currentLang)}
 											</span>
-										</div>
-									</td>
-									<td class="p-3">
-										<span class="inline-flex rounded-full border border-current px-3 py-1 text-sm text-75 whitespace-nowrap" data-i18n-key={providerSizeKey(backup.providerSize)}>
-											{i18n(providerSizeKey(backup.providerSize, currentLang))}
-										</span>
-									</td>
-									<td class="p-3">
-										<span class="inline-flex rounded-full border border-current px-3 py-1 text-sm text-75 whitespace-nowrap" data-i18n-key={domainOwnershipKey(backup.domainOwnership)}>
-											{i18n(domainOwnershipKey(backup.domainOwnership, currentLang))}
-										</span>
-									</td>
-								</tr>
-							))}
+										</td>
+										<td class="p-3">
+											<span class="inline-flex rounded-full border border-current px-3 py-1 text-sm text-75 whitespace-nowrap">
+												{i18n(domainOwnershipKey(backup.domainOwnership), currentLang)}
+											</span>
+										</td>
+									</tr>
+								);
+							})}
 						</tbody>
 					</table>
 				</div>
