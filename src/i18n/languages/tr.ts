@@ -182,6 +182,14 @@ export const tr: Translation = {
 	[Key.filesSort]: "Sort",
 	[Key.filesOrderDesc]: "Desc",
 	[Key.filesOrderAsc]: "Asc",
+	[Key.filesName]: "Ad",
+	[Key.filesPath]: "Yol",
+	[Key.filesProvider]: "Sağlayıcı",
+	[Key.filesTypeImage]: "Görseller",
+	[Key.filesTypeVideo]: "Videolar",
+	[Key.filesTypeAudio]: "Ses",
+	[Key.filesTypeDocument]: "Belgeler",
+	[Key.filesTypeOther]: "Diğer",
 
 
 	[Key.tags]: "Etiketler",

@@ -177,6 +177,14 @@ enum I18nKey {
 	filesSort = "filesSort",
 	filesOrderDesc = "filesOrderDesc",
 	filesOrderAsc = "filesOrderAsc",
+	filesName = "filesName",
+	filesPath = "filesPath",
+	filesProvider = "filesProvider",
+	filesTypeImage = "filesTypeImage",
+	filesTypeVideo = "filesTypeVideo",
+	filesTypeAudio = "filesTypeAudio",
+	filesTypeDocument = "filesTypeDocument",
+	filesTypeOther = "filesTypeOther",
 
 
 	tags = "tags",

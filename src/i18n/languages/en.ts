@@ -160,7 +160,7 @@ export const en: Translation = {
 	[Key.favStatDanmaku]: "Danmaku",
 
 	[Key.files]: "Files",
-	[Key.filesDescription]: "Browse files, folders, and directories from the API",
+	[Key.filesDescription]: "Browse public files and directories powered by OpenList",
 	[Key.filesDisabled]: "Files page is disabled.",
 	[Key.filesSearch]: "Search files",
 	[Key.filesAllTypes]: "All types",
@@ -170,7 +170,7 @@ export const en: Translation = {
 	[Key.filesRoot]: "Root",
 	[Key.filesFolder]: "Folder",
 	[Key.filesOpen]: "Open",
-	[Key.filesDetails]: "Details",
+	[Key.filesDetails]: "Select a file to view details",
 	[Key.filesSize]: "Size",
 	[Key.filesType]: "Type",
 	[Key.filesModifiedAt]: "Modified",
@@ -183,6 +183,14 @@ export const en: Translation = {
 	[Key.filesSort]: "Sort",
 	[Key.filesOrderDesc]: "Desc",
 	[Key.filesOrderAsc]: "Asc",
+	[Key.filesName]: "Name",
+	[Key.filesPath]: "Path",
+	[Key.filesProvider]: "Provider",
+	[Key.filesTypeImage]: "Images",
+	[Key.filesTypeVideo]: "Videos",
+	[Key.filesTypeAudio]: "Audio",
+	[Key.filesTypeDocument]: "Documents",
+	[Key.filesTypeOther]: "Other",
 
 
 	[Key.tags]: "Tags",

@@ -183,6 +183,14 @@ export const id: Translation = {
 	[Key.filesSort]: "Sort",
 	[Key.filesOrderDesc]: "Desc",
 	[Key.filesOrderAsc]: "Asc",
+	[Key.filesName]: "Nama",
+	[Key.filesPath]: "Jalur",
+	[Key.filesProvider]: "Penyedia",
+	[Key.filesTypeImage]: "Gambar",
+	[Key.filesTypeVideo]: "Video",
+	[Key.filesTypeAudio]: "Audio",
+	[Key.filesTypeDocument]: "Dokumen",
+	[Key.filesTypeOther]: "Lainnya",
 
 
 	[Key.tags]: "Tag",

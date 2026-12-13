@@ -157,7 +157,7 @@ export const zh_CN: Translation = {
 	[Key.favStatDanmaku]: "弹幕",
 
 	[Key.files]: "文件",
-	[Key.filesDescription]: "通过 API 浏览文件、文件夹和目录",
+	[Key.filesDescription]: "基于 OpenList 浏览公开文件与目录",
 	[Key.filesDisabled]: "文件页已关闭。",
 	[Key.filesSearch]: "搜索文件",
 	[Key.filesAllTypes]: "全部类型",
@@ -167,7 +167,7 @@ export const zh_CN: Translation = {
 	[Key.filesRoot]: "根目录",
 	[Key.filesFolder]: "文件夹",
 	[Key.filesOpen]: "打开",
-	[Key.filesDetails]: "详情",
+	[Key.filesDetails]: "选择文件以查看详情",
 	[Key.filesSize]: "大小",
 	[Key.filesType]: "类型",
 	[Key.filesModifiedAt]: "修改时间",
@@ -180,6 +180,14 @@ export const zh_CN: Translation = {
 	[Key.filesSort]: "排序",
 	[Key.filesOrderDesc]: "降序",
 	[Key.filesOrderAsc]: "升序",
+	[Key.filesName]: "名称",
+	[Key.filesPath]: "路径",
+	[Key.filesProvider]: "存储驱动",
+	[Key.filesTypeImage]: "图片",
+	[Key.filesTypeVideo]: "视频",
+	[Key.filesTypeAudio]: "音频",
+	[Key.filesTypeDocument]: "文档",
+	[Key.filesTypeOther]: "其他",
 
 
 	[Key.tags]: "标签",

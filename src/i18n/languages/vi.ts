@@ -183,6 +183,14 @@ export const vi: Translation = {
 	[Key.filesSort]: "Sort",
 	[Key.filesOrderDesc]: "Desc",
 	[Key.filesOrderAsc]: "Asc",
+	[Key.filesName]: "Tên",
+	[Key.filesPath]: "Đường dẫn",
+	[Key.filesProvider]: "Lưu trữ",
+	[Key.filesTypeImage]: "Hình ảnh",
+	[Key.filesTypeVideo]: "Video",
+	[Key.filesTypeAudio]: "Âm thanh",
+	[Key.filesTypeDocument]: "Tài liệu",
+	[Key.filesTypeOther]: "Khác",
 
 
 	[Key.tags]: "Thẻ",

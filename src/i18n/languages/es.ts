@@ -183,6 +183,14 @@ export const es: Translation = {
 	[Key.filesSort]: "Sort",
 	[Key.filesOrderDesc]: "Desc",
 	[Key.filesOrderAsc]: "Asc",
+	[Key.filesName]: "Nombre",
+	[Key.filesPath]: "Ruta",
+	[Key.filesProvider]: "Proveedor",
+	[Key.filesTypeImage]: "Imágenes",
+	[Key.filesTypeVideo]: "Videos",
+	[Key.filesTypeAudio]: "Audio",
+	[Key.filesTypeDocument]: "Documentos",
+	[Key.filesTypeOther]: "Otros",
 
 
 	[Key.tags]: "Etiquetas",

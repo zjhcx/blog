@@ -203,7 +203,11 @@ export type FavoritesConfig = {
 
 export type FilesConfig = {
 	enable: boolean;
+	source?: "json" | "api";
 	apiBaseUrl: string;
+	rootPath?: string;
+	perPage?: number;
+	jsonPath?: string;
 };
 
 export type ProfileConfig = {

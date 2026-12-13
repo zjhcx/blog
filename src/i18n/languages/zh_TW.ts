@@ -157,7 +157,7 @@ export const zh_TW: Translation = {
 	[Key.favStatDanmaku]: "彈幕",
 
 	[Key.files]: "檔案",
-	[Key.filesDescription]: "透過 API 瀏覽檔案、資料夾和目錄",
+	[Key.filesDescription]: "基於 OpenList 瀏覽公開檔案與目錄",
 	[Key.filesDisabled]: "檔案頁已關閉。",
 	[Key.filesSearch]: "搜尋檔案",
 	[Key.filesAllTypes]: "全部類型",
@@ -167,7 +167,7 @@ export const zh_TW: Translation = {
 	[Key.filesRoot]: "根目錄",
 	[Key.filesFolder]: "資料夾",
 	[Key.filesOpen]: "開啟",
-	[Key.filesDetails]: "詳細資訊",
+	[Key.filesDetails]: "選擇檔案以檢視詳細資訊",
 	[Key.filesSize]: "大小",
 	[Key.filesType]: "類型",
 	[Key.filesModifiedAt]: "修改時間",
@@ -180,6 +180,14 @@ export const zh_TW: Translation = {
 	[Key.filesSort]: "排序",
 	[Key.filesOrderDesc]: "降序",
 	[Key.filesOrderAsc]: "升序",
+	[Key.filesName]: "名稱",
+	[Key.filesPath]: "路徑",
+	[Key.filesProvider]: "儲存驅動",
+	[Key.filesTypeImage]: "圖片",
+	[Key.filesTypeVideo]: "影片",
+	[Key.filesTypeAudio]: "音訊",
+	[Key.filesTypeDocument]: "文件",
+	[Key.filesTypeOther]: "其他",
 
 
 	[Key.tags]: "標籤",

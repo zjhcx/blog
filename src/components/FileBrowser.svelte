@@ -1,241 +1,465 @@
 <script lang="ts">
-import Icon from "@/utils/iconify-offline";
 import { onMount } from "svelte";
-import I18nKey from "@/i18n/i18nKey";
 import { language, translate } from "@/i18n/client";
+import I18nKey from "@/i18n/i18nKey";
+import type {
+	OpenListDirectoryData,
+	OpenListJsonSnapshot,
+	OpenListRawEntry,
+} from "@/utils/files";
+import Icon from "@/utils/iconify-offline";
 
-type SortField =
-	| "id"
-	| "name"
-	| "size"
-	| "type"
-	| "modifiedAt"
-	| "createdAt"
-	| "updatedAt";
+type SortField = "modifiedAt" | "name" | "size" | "type" | "createdAt";
 type SortOrder = "asc" | "desc";
+type EntryCategory =
+	| "folder"
+	| "image"
+	| "video"
+	| "audio"
+	| "document"
+	| "other";
 
-interface FileItem {
-	id: number;
+interface BrowserItem {
+	key: string;
 	name: string;
-	size?: number;
-	type?: string;
+	fullPath: string;
+	parentPath: string;
+	isDir: boolean;
+	size: number;
+	category: EntryCategory;
+	extension: string;
+	rawType: number;
 	modifiedAt?: string;
-	link?: string;
 	createdAt?: string;
-	updatedAt?: string;
+	sign?: string;
+	thumb?: string;
+	rawUrl?: string;
+	provider?: string;
 }
 
-interface FilesResponse {
-	files: FileItem[];
-	total: number;
-	limit: number;
-	offset: number;
+interface OpenListEnvelope<T> {
+	code: number;
+	message?: string;
+	data: T | null;
 }
 
-interface FileResponse {
-	file: FileItem;
+interface OpenListMeData {
+	base_path?: string;
+}
+
+interface OpenListSearchData {
+	content?: OpenListRawEntry[] | null;
+	total?: number;
+}
+
+interface OpenListGetData extends OpenListRawEntry {
+	readme?: string;
+	header?: string;
 }
 
 export let enabled = true;
-export let apiBaseUrl = "/api/files";
+export let source: "json" | "api" = "api";
+export let apiBaseUrl = "https://ol.zcx.app";
+export let rootPath = "/";
+export let perPage = 50;
+export let initialSnapshot: OpenListJsonSnapshot | null = null;
+export let initialError = "";
 
-interface BrowserEntry {
-	key: string;
-	name: string;
-	path: string;
-	kind: "folder" | "file";
-	file?: FileItem;
+const IMAGE_EXTENSIONS = new Set([
+	"png",
+	"jpg",
+	"jpeg",
+	"gif",
+	"webp",
+	"avif",
+	"svg",
+	"bmp",
+	"ico",
+	"tif",
+	"tiff",
+]);
+const VIDEO_EXTENSIONS = new Set([
+	"mp4",
+	"mkv",
+	"webm",
+	"mov",
+	"avi",
+	"flv",
+	"m4v",
+	"ts",
+]);
+const AUDIO_EXTENSIONS = new Set([
+	"mp3",
+	"flac",
+	"wav",
+	"ogg",
+	"m4a",
+	"aac",
+	"opus",
+	"wma",
+]);
+const DOCUMENT_EXTENSIONS = new Set([
+	"pdf",
+	"md",
+	"mdx",
+	"txt",
+	"rtf",
+	"doc",
+	"docx",
+	"xls",
+	"xlsx",
+	"ppt",
+	"pptx",
+	"csv",
+	"json",
+	"yaml",
+	"yml",
+	"toml",
+	"xml",
+	"html",
+	"css",
+	"js",
+	"mjs",
+	"cjs",
+	"jsx",
+	"tsx",
+	"go",
+	"rs",
+	"py",
+	"c",
+	"cc",
+	"cpp",
+	"h",
+	"hpp",
+	"java",
+	"sh",
+	"log",
+]);
+
+const sortOptions: { value: SortField; labelKey: I18nKey }[] = [
+	{ value: "modifiedAt", labelKey: I18nKey.filesModifiedAt },
+	{ value: "name", labelKey: I18nKey.filesName },
+	{ value: "size", labelKey: I18nKey.filesSize },
+	{ value: "type", labelKey: I18nKey.filesType },
+	{ value: "createdAt", labelKey: I18nKey.filesCreatedAt },
+];
+
+const typeOptions: { value: "" | EntryCategory; labelKey: I18nKey }[] = [
+	{ value: "", labelKey: I18nKey.filesAllTypes },
+	{ value: "folder", labelKey: I18nKey.filesFolder },
+	{ value: "image", labelKey: I18nKey.filesTypeImage },
+	{ value: "video", labelKey: I18nKey.filesTypeVideo },
+	{ value: "audio", labelKey: I18nKey.filesTypeAudio },
+	{ value: "document", labelKey: I18nKey.filesTypeDocument },
+	{ value: "other", labelKey: I18nKey.filesTypeOther },
+];
+
+function normalizeApiPath(rawPath: string): string {
+	const cleaned = rawPath.trim().replace(/\/+/g, "/").replace(/\/+$/g, "");
+	if (!cleaned || cleaned === "/") return "/";
+	return cleaned.startsWith("/") ? cleaned : `/${cleaned}`;
 }
 
-type TypeOption = {
-	value: string;
-	label?: string;
-	labelKey?: I18nKey;
-};
+function joinApiPath(parentPath: string, childName: string): string {
+	const base = normalizeApiPath(parentPath);
+	const child = childName.trim().replace(/^\/+|\/+$/g, "");
+	if (!child) return base;
+	return base === "/" ? `/${child}` : `${base}/${child}`;
+}
 
-const sortOptions: SortField[] = [
-	"modifiedAt",
-	"name",
-	"size",
-	"type",
-	"createdAt",
-	"updatedAt",
-	"id",
-];
-const limit = 50;
-const typeOptions: TypeOption[] = [
-	{ value: "", labelKey: I18nKey.filesAllTypes },
-	{ value: "image", label: "Images" },
-	{ value: "video", label: "Videos" },
-	{ value: "audio", label: "Audio" },
-	{ value: "application", label: "Documents" },
-];
+function encodeApiPath(fullPath: string): string {
+	return normalizeApiPath(fullPath)
+		.split("/")
+		.map((segment) => encodeURIComponent(segment))
+		.join("/");
+}
 
-let files: FileItem[] = [];
-let total = 0;
+function normalizeBaseUrl(rawUrl: string): string {
+	let base = rawUrl.trim().replace(/\/+$/g, "");
+	base = base.replace(
+		/\/api(?:\/(?:fs(?:\/(?:list|get|search))?|files))?$/i,
+		"",
+	);
+	if (base && !/^https?:\/\//i.test(base) && !base.startsWith("/")) {
+		base = `https://${base}`;
+	}
+	return base;
+}
+
+function getExtension(name: string, isDir: boolean): string {
+	if (isDir) return "";
+	const dotIndex = name.lastIndexOf(".");
+	if (dotIndex <= 0 || dotIndex === name.length - 1) return "";
+	return name.slice(dotIndex + 1).toLowerCase();
+}
+
+function classifyEntry(raw: OpenListRawEntry): {
+	isDir: boolean;
+	category: EntryCategory;
+	extension: string;
+} {
+	const isDir = Boolean(raw.is_dir || raw.type === 1);
+	const extension = getExtension(raw.name, isDir);
+	if (isDir) {
+		return { isDir: true, category: "folder", extension: "" };
+	}
+	if (raw.type === 5 || IMAGE_EXTENSIONS.has(extension)) {
+		return { isDir: false, category: "image", extension };
+	}
+	if (raw.type === 2 || VIDEO_EXTENSIONS.has(extension)) {
+		return { isDir: false, category: "video", extension };
+	}
+	if (raw.type === 3 || AUDIO_EXTENSIONS.has(extension)) {
+		return { isDir: false, category: "audio", extension };
+	}
+	if (raw.type === 4 || DOCUMENT_EXTENSIONS.has(extension)) {
+		return { isDir: false, category: "document", extension };
+	}
+	return { isDir: false, category: "other", extension };
+}
+
+function sanitizePlainHeader(rawHeader?: string): string {
+	if (!rawHeader) return "";
+	return rawHeader
+		.replace(/<[^>]*>/g, " ")
+		.replace(/\s+/g, " ")
+		.trim();
+}
+
+const normalizedRoot = normalizeApiPath(rootPath || "/");
+$: normalizedBaseUrl = normalizeBaseUrl(apiBaseUrl);
+$: pageSize = Math.max(1, Number(perPage) || 50);
+
+let currentApiPath = normalizedRoot;
+let directoryItems: BrowserItem[] = [];
+let searchResultItems: BrowserItem[] | null = null;
+let dirHeader = "";
+let dirProvider = "";
 let offset = 0;
 let query = "";
-let type = "";
+let typeFilter: "" | EntryCategory = "";
 let sort: SortField = "modifiedAt";
 let order: SortOrder = "desc";
-let currentPath = "";
 let isLoading = true;
-let errorMessage = "";
-let selectedFile: FileItem | null = null;
+let errorMessage = initialError;
+let selectedFile: BrowserItem | null = null;
 let isDetailLoading = false;
 let detailError = "";
 let initialized = false;
+let userBasePath: string | null = null;
+let userBasePathPromise: Promise<string> | null = null;
 let searchTimer: ReturnType<typeof setTimeout> | null = null;
 let requestController: AbortController | null = null;
 let detailController: AbortController | null = null;
 
-function getText(key: I18nKey): string {
-	return translate(key, $language);
+function getText(key: I18nKey, langCode = $language): string {
+	return translate(key, langCode);
 }
 
-function buildApiUrl(path = "", params?: URLSearchParams): string {
-	const base = apiBaseUrl.replace(/\/+$/g, "") || "/api/files";
-	const cleanPath = path.replace(/^\/+/g, "");
-	const url = cleanPath ? `${base}/${cleanPath}` : base;
-	const queryString = params?.toString();
-	return queryString ? `${url}?${queryString}` : url;
-}
-
-function getFilePath(file: FileItem): string {
-	if (file.name.includes("/")) {
-		return normalizePath(file.name);
+function stripUserBasePath(parentPath: string, basePath: string): string {
+	const normParent = normalizeApiPath(parentPath);
+	const normBase = normalizeApiPath(basePath);
+	if (!normBase || normBase === "/") return normParent;
+	if (normParent === normBase) return "/";
+	if (normParent.startsWith(`${normBase}/`)) {
+		return normParent.slice(normBase.length) || "/";
 	}
-
-	if (!file.link) {
-		return normalizePath(file.name);
-	}
-
-	try {
-		const url = new URL(file.link);
-		const parts = url.pathname
-			.split("/")
-			.map((part) => decodeURIComponent(part))
-			.filter(Boolean);
-		const uploadIndex = parts.lastIndexOf("upload");
-		const pathParts = uploadIndex >= 0 ? parts.slice(uploadIndex + 1) : parts;
-		return normalizePath(pathParts.join("/") || file.name);
-	} catch {
-		return normalizePath(file.name);
-	}
+	return normParent;
 }
 
-function normalizePath(path: string): string {
-	return path.replace(/^\/+|\/+$/g, "").replace(/\/+/g, "/");
-}
-
-function isFolder(file: FileItem): boolean {
-	const itemType = file.type?.toLowerCase() || "";
-	return (
-		itemType === "folder" ||
-		itemType === "directory" ||
-		itemType === "inode/directory" ||
-		itemType === "application/x-directory"
-	);
-}
-
-function getDisplayName(file: FileItem): string {
-	return getFilePath(file).split("/").filter(Boolean).at(-1) || file.name;
-}
-
-function buildEntries(items: FileItem[], path: string): BrowserEntry[] {
-	const folders = new Map<string, BrowserEntry>();
-	const entries: BrowserEntry[] = [];
-	const prefix = path ? `${path}/` : "";
-
-	for (const file of items) {
-		const filePath = getFilePath(file);
-
-		if (isFolder(file)) {
-			const folderPath = normalizePath(filePath);
-			if (folderPath.startsWith(prefix)) {
-				const rest = folderPath.slice(prefix.length);
-				const name = rest.split("/").filter(Boolean)[0];
-				if (name) {
-					folders.set(`${prefix}${name}`, {
-						key: `folder:${prefix}${name}`,
-						name,
-						path: normalizePath(`${prefix}${name}`),
-						kind: "folder",
-						file,
-					});
+async function resolveUserBasePath(): Promise<string> {
+	if (source !== "api" || !normalizedBaseUrl) return "/";
+	if (userBasePath !== null) return userBasePath;
+	if (!userBasePathPromise) {
+		userBasePathPromise = (async () => {
+			try {
+				const response = await fetch(`${normalizedBaseUrl}/api/me`, {
+					method: "GET",
+					headers: { Accept: "application/json" },
+				});
+				if (!response.ok) return "/";
+				const payload =
+					(await response.json()) as OpenListEnvelope<OpenListMeData>;
+				if (payload.code === 200 && payload.data?.base_path) {
+					userBasePath = normalizeApiPath(payload.data.base_path);
+					return userBasePath;
 				}
+			} catch {
+				// Ignore and fall back to "/"
 			}
-			continue;
-		}
-
-		if (!filePath.startsWith(prefix)) {
-			continue;
-		}
-
-		const rest = filePath.slice(prefix.length);
-		const parts = rest.split("/").filter(Boolean);
-		if (parts.length > 1) {
-			const folderPath = normalizePath(`${prefix}${parts[0]}`);
-			folders.set(folderPath, {
-				key: `folder:${folderPath}`,
-				name: parts[0],
-				path: folderPath,
-				kind: "folder",
-			});
-			continue;
-		}
-
-		if (parts.length === 1) {
-			entries.push({
-				key: `file:${file.id}`,
-				name: getDisplayName(file),
-				path: filePath,
-				kind: "file",
-				file,
-			});
-		}
+			userBasePath = "/";
+			return "/";
+		})();
 	}
-
-	return [...folders.values()]
-		.sort((a, b) => a.name.localeCompare(b.name))
-		.concat(entries);
+	return userBasePathPromise;
 }
 
-async function fetchFiles(nextOffset = offset): Promise<void> {
-	if (!initialized) return;
+function toBrowserItem(
+	raw: OpenListRawEntry,
+	parentDir: string,
+	inheritedProvider = "",
+): BrowserItem {
+	const normParent = normalizeApiPath(parentDir);
+	const fullPath = joinApiPath(normParent, raw.name);
+	const { isDir, category, extension } = classifyEntry(raw);
+	return {
+		key: `${isDir ? "dir" : "file"}:${fullPath}`,
+		name: raw.name,
+		fullPath,
+		parentPath: normParent,
+		isDir,
+		size: Number.isFinite(raw.size) ? Number(raw.size) : 0,
+		category,
+		extension,
+		rawType: typeof raw.type === "number" ? raw.type : 0,
+		modifiedAt: raw.modified,
+		createdAt: raw.created,
+		sign: raw.sign,
+		thumb: raw.thumb,
+		rawUrl: raw.raw_url,
+		provider:
+			raw.provider && raw.provider !== "unknown"
+				? raw.provider
+				: inheritedProvider && inheritedProvider !== "unknown"
+					? inheritedProvider
+					: "",
+	};
+}
+
+function buildFallbackDownloadUrl(item: BrowserItem): string {
+	if (item.rawUrl) return item.rawUrl;
+	if (!normalizedBaseUrl) return "";
+	const base =
+		userBasePath && userBasePath !== "/"
+			? joinApiPath(userBasePath, item.fullPath)
+			: item.fullPath;
+	const encoded = encodeApiPath(base);
+	const signQuery = item.sign ? `?sign=${encodeURIComponent(item.sign)}` : "";
+	return `${normalizedBaseUrl}/d${encoded}${signQuery}`;
+}
+
+function buildOpenListWebUrl(item: BrowserItem): string {
+	if (item.rawUrl) return item.rawUrl;
+	return buildFallbackDownloadUrl(item);
+}
+
+function loadFromJsonSnapshot(targetPath: string): void {
+	const normTarget = normalizeApiPath(targetPath);
+	const dirData: OpenListDirectoryData | undefined =
+		initialSnapshot?.directories?.[normTarget];
+	const rawList = Array.isArray(dirData?.content) ? dirData.content : [];
+	dirHeader = sanitizePlainHeader(dirData?.header);
+	dirProvider =
+		dirData?.provider && dirData.provider !== "unknown" ? dirData.provider : "";
+	directoryItems = rawList.map((raw) =>
+		toBrowserItem(raw, normTarget, dirProvider),
+	);
+	searchResultItems = null;
+	offset = 0;
+	errorMessage = initialError;
+	isLoading = false;
+}
+
+function searchInJsonSnapshot(keyword: string): void {
+	const lower = keyword.toLowerCase();
+	const prefix = currentApiPath === "/" ? "/" : `${currentApiPath}/`;
+	const matched: BrowserItem[] = [];
+	const directories = initialSnapshot?.directories ?? {};
+	for (const [dirPath, dirData] of Object.entries(directories)) {
+		const normDir = normalizeApiPath(dirPath);
+		if (
+			currentApiPath !== "/" &&
+			normDir !== currentApiPath &&
+			!normDir.startsWith(prefix)
+		) {
+			continue;
+		}
+		const content = Array.isArray(dirData?.content) ? dirData.content : [];
+		for (const raw of content) {
+			if (raw.name?.toLowerCase().includes(lower)) {
+				matched.push(
+					toBrowserItem(raw, normDir, dirData?.provider || ""),
+				);
+			}
+		}
+	}
+	searchResultItems = matched;
+	offset = 0;
+	isLoading = false;
+}
+
+async function fetchDirectory(targetPath = currentApiPath): Promise<void> {
+	if (!initialized || !enabled) return;
+	const normTarget = normalizeApiPath(targetPath);
+	currentApiPath = normTarget;
+
 	detailController?.abort();
 	detailController = null;
 	isDetailLoading = false;
+	detailError = "";
+
+	if (source === "json") {
+		loadFromJsonSnapshot(normTarget);
+		if (
+			selectedFile &&
+			!directoryItems.some((item) => item.fullPath === selectedFile?.fullPath)
+		) {
+			selectedFile = null;
+		}
+		return;
+	}
+
 	requestController?.abort();
 	const controller = new AbortController();
 	requestController = controller;
 	isLoading = true;
 	errorMessage = "";
-
-	const params = new URLSearchParams({
-		limit: String(limit),
-		offset: String(nextOffset),
-		sort,
-		order,
-	});
-	if (query.trim()) params.set("q", query.trim());
-	if (type) params.set("type", type);
+	searchResultItems = null;
 
 	try {
-		const response = await fetch(buildApiUrl("", params), {
+		void resolveUserBasePath();
+		const response = await fetch(`${normalizedBaseUrl}/api/fs/list`, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				Accept: "application/json",
+			},
+			body: JSON.stringify({
+				path: normTarget,
+				password: "",
+				page: 1,
+				per_page: 0,
+				refresh: false,
+			}),
 			signal: controller.signal,
 		});
+
 		if (!response.ok) {
 			throw new Error(`${response.status} ${response.statusText}`);
 		}
 
-		const data = (await response.json()) as FilesResponse;
+		const payload =
+			(await response.json()) as OpenListEnvelope<OpenListDirectoryData>;
 		if (!initialized || controller.signal.aborted) return;
-		files = Array.isArray(data.files) ? data.files : [];
-		total = Number.isFinite(data.total) ? data.total : files.length;
-		offset = Number.isFinite(data.offset) ? data.offset : nextOffset;
-		currentPath = "";
-		if (selectedFile && !files.some((file) => file.id === selectedFile?.id)) {
+
+		if (payload.code !== 200) {
+			throw new Error(payload.message || `OpenList error (${payload.code})`);
+		}
+
+		const data = payload.data;
+		const content = Array.isArray(data?.content) ? data.content : [];
+		dirHeader = sanitizePlainHeader(data?.header);
+		dirProvider =
+			data?.provider && data.provider !== "unknown" ? data.provider : "";
+		directoryItems = content.map((raw) =>
+			toBrowserItem(raw, normTarget, dirProvider),
+		);
+		offset = 0;
+
+		if (
+			selectedFile &&
+			!directoryItems.some((item) => item.fullPath === selectedFile?.fullPath)
+		) {
 			selectedFile = null;
 		}
 	} catch (error) {
@@ -243,8 +467,7 @@ async function fetchFiles(nextOffset = offset): Promise<void> {
 			return;
 		}
 		errorMessage = error instanceof Error ? error.message : String(error);
-		files = [];
-		total = 0;
+		directoryItems = [];
 	} finally {
 		if (requestController === controller) {
 			requestController = null;
@@ -253,27 +476,177 @@ async function fetchFiles(nextOffset = offset): Promise<void> {
 	}
 }
 
-async function selectFile(file: FileItem): Promise<void> {
-	if (!initialized) return;
-	detailController?.abort();
+async function performSearch(rawKeyword: string): Promise<void> {
+	if (!initialized || !enabled) return;
+	const keyword = rawKeyword.trim();
+	if (!keyword) {
+		searchResultItems = null;
+		offset = 0;
+		if (directoryItems.length === 0 && !errorMessage) {
+			await fetchDirectory(currentApiPath);
+		}
+		return;
+	}
+
+	if (source === "json") {
+		searchInJsonSnapshot(keyword);
+		return;
+	}
+
+	requestController?.abort();
 	const controller = new AbortController();
-	detailController = controller;
-	selectedFile = file;
-	isDetailLoading = true;
-	detailError = "";
+	requestController = controller;
+	isLoading = true;
+	errorMessage = "";
 
 	try {
-		const response = await fetch(buildApiUrl(String(file.id)), { signal: controller.signal });
+		const basePath = await resolveUserBasePath();
+		const response = await fetch(`${normalizedBaseUrl}/api/fs/search`, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				Accept: "application/json",
+			},
+			body: JSON.stringify({
+				parent: currentApiPath,
+				keywords: keyword,
+				scope: 0,
+				page: 1,
+				per_page: 100,
+				password: "",
+			}),
+			signal: controller.signal,
+		});
+
 		if (!response.ok) {
 			throw new Error(`${response.status} ${response.statusText}`);
 		}
-		const data = (await response.json()) as FileResponse;
-		if (!initialized || controller.signal.aborted || selectedFile?.id !== file.id) return;
-		selectedFile = data.file || file;
+
+		const payload =
+			(await response.json()) as OpenListEnvelope<OpenListSearchData>;
+		if (!initialized || controller.signal.aborted) return;
+
+		if (payload.code === 200) {
+			const content = Array.isArray(payload.data?.content)
+				? payload.data.content
+				: [];
+			searchResultItems = content.map((raw) => {
+				const relativeParent = raw.parent
+					? stripUserBasePath(raw.parent, basePath)
+					: currentApiPath;
+				return toBrowserItem(raw, relativeParent);
+			});
+		} else {
+			// Fallback to local filtering when OpenList search index is not enabled
+			const lower = keyword.toLowerCase();
+			searchResultItems = directoryItems.filter((item) =>
+				item.name.toLowerCase().includes(lower),
+			);
+		}
+		offset = 0;
 	} catch (error) {
-		if (!initialized || controller.signal.aborted || selectedFile?.id !== file.id) return;
+		if (error instanceof DOMException && error.name === "AbortError") {
+			return;
+		}
+		// Fallback to local directory filtering on transient search failure if directory is loaded
+		if (directoryItems.length > 0) {
+			const lower = keyword.toLowerCase();
+			searchResultItems = directoryItems.filter((item) =>
+				item.name.toLowerCase().includes(lower),
+			);
+			offset = 0;
+		} else {
+			errorMessage = error instanceof Error ? error.message : String(error);
+		}
+	} finally {
+		if (requestController === controller) {
+			requestController = null;
+			isLoading = false;
+		}
+	}
+}
+
+async function selectFile(item: BrowserItem): Promise<void> {
+	if (!initialized) return;
+	detailController?.abort();
+	selectedFile = item;
+	detailError = "";
+
+	if (source === "json" || item.rawUrl) {
+		isDetailLoading = false;
+		return;
+	}
+
+	const controller = new AbortController();
+	detailController = controller;
+	isDetailLoading = true;
+
+	try {
+		const response = await fetch(`${normalizedBaseUrl}/api/fs/get`, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				Accept: "application/json",
+			},
+			body: JSON.stringify({
+				path: item.fullPath,
+				password: "",
+			}),
+			signal: controller.signal,
+		});
+
+		if (!response.ok) {
+			throw new Error(`${response.status} ${response.statusText}`);
+		}
+
+		const payload =
+			(await response.json()) as OpenListEnvelope<OpenListGetData>;
+		if (
+			!initialized ||
+			controller.signal.aborted ||
+			selectedFile?.fullPath !== item.fullPath
+		) {
+			return;
+		}
+
+		if (payload.code !== 200 || !payload.data) {
+			throw new Error(payload.message || `OpenList error (${payload.code})`);
+		}
+
+		const detail = payload.data;
+		const updated: BrowserItem = {
+			...item,
+			size: Number.isFinite(detail.size) ? Number(detail.size) : item.size,
+			modifiedAt: detail.modified || item.modifiedAt,
+			createdAt: detail.created || item.createdAt,
+			sign: detail.sign || item.sign,
+			thumb: detail.thumb || item.thumb,
+			rawUrl: detail.raw_url || item.rawUrl,
+			provider:
+				detail.provider && detail.provider !== "unknown"
+					? detail.provider
+					: item.provider,
+		};
+		selectedFile = updated;
+
+		// Cache fetched detail on the list entry so re-selecting doesn't re-request
+		directoryItems = directoryItems.map((entry) =>
+			entry.fullPath === updated.fullPath ? updated : entry,
+		);
+		if (searchResultItems) {
+			searchResultItems = searchResultItems.map((entry) =>
+				entry.fullPath === updated.fullPath ? updated : entry,
+			);
+		}
+	} catch (error) {
+		if (
+			!initialized ||
+			controller.signal.aborted ||
+			selectedFile?.fullPath !== item.fullPath
+		) {
+			return;
+		}
 		detailError = error instanceof Error ? error.message : String(error);
-		selectedFile = file;
 	} finally {
 		if (detailController === controller) {
 			detailController = null;
@@ -285,36 +658,117 @@ async function selectFile(file: FileItem): Promise<void> {
 function scheduleSearch(): void {
 	if (!initialized || !enabled) return;
 	if (searchTimer) clearTimeout(searchTimer);
-	searchTimer = setTimeout(() => fetchFiles(0), 250);
+	searchTimer = setTimeout(() => {
+		void performSearch(query);
+	}, 250);
 }
 
-function setSort(nextSort: SortField): void {
-	sort = nextSort;
-	fetchFiles(0);
+function handleRefresh(): void {
+	if (query.trim()) {
+		void performSearch(query);
+	} else {
+		void fetchDirectory(currentApiPath);
+	}
+}
+
+function handleFilterOrSortChange(): void {
+	offset = 0;
 }
 
 function toggleOrder(): void {
 	order = order === "desc" ? "asc" : "desc";
-	fetchFiles(0);
+	offset = 0;
 }
 
-function openFolder(path: string): void {
-	currentPath = path;
+function openFolder(targetPath: string): void {
+	if (searchTimer) clearTimeout(searchTimer);
+	query = "";
+	searchResultItems = null;
 	selectedFile = null;
+	void fetchDirectory(targetPath);
 }
 
 function openRoot(): void {
-	currentPath = "";
-	selectedFile = null;
+	openFolder(normalizedRoot);
+}
+
+function getRelativeSegments(fullDirPath: string): string[] {
+	const normDir = normalizeApiPath(fullDirPath);
+	if (normDir === normalizedRoot) return [];
+	if (normalizedRoot === "/") {
+		return normDir.split("/").filter(Boolean);
+	}
+	if (normDir.startsWith(`${normalizedRoot}/`)) {
+		return normDir
+			.slice(normalizedRoot.length + 1)
+			.split("/")
+			.filter(Boolean);
+	}
+	return normDir.split("/").filter(Boolean);
 }
 
 function openBreadcrumb(index: number): void {
-	currentPath = pathSegments.slice(0, index + 1).join("/");
-	selectedFile = null;
+	const segments = getRelativeSegments(currentApiPath).slice(0, index + 1);
+	const nextPath =
+		normalizedRoot === "/"
+			? `/${segments.join("/")}`
+			: `${normalizedRoot}/${segments.join("/")}`;
+	openFolder(nextPath);
+}
+
+function parseTimestamp(value?: string): number {
+	if (!value) return 0;
+	const ms = Date.parse(value);
+	return Number.isFinite(ms) ? ms : 0;
+}
+
+function compareItems(
+	a: BrowserItem,
+	b: BrowserItem,
+	sortBy: SortField,
+	sortDir: SortOrder,
+): number {
+	// Keep folders grouped at top when browsing directories
+	if (a.isDir !== b.isDir) {
+		return a.isDir ? -1 : 1;
+	}
+
+	let cmp = 0;
+	switch (sortBy) {
+		case "name":
+			cmp = a.name.localeCompare(b.name, undefined, {
+				numeric: true,
+				sensitivity: "base",
+			});
+			break;
+		case "size":
+			cmp = a.size - b.size;
+			break;
+		case "type":
+			cmp = (a.extension || a.category).localeCompare(
+				b.extension || b.category,
+			);
+			break;
+		case "createdAt":
+			cmp = parseTimestamp(a.createdAt) - parseTimestamp(b.createdAt);
+			break;
+		case "modifiedAt":
+		default:
+			cmp = parseTimestamp(a.modifiedAt) - parseTimestamp(b.modifiedAt);
+			break;
+	}
+
+	if (cmp === 0) {
+		cmp = a.name.localeCompare(b.name, undefined, {
+			numeric: true,
+			sensitivity: "base",
+		});
+	}
+	return sortDir === "asc" ? cmp : -cmp;
 }
 
 function formatSize(size?: number): string {
-	if (!Number.isFinite(size)) return "-";
+	if (!Number.isFinite(size) || Number(size) < 0) return "-";
 	const units = ["B", "KB", "MB", "GB", "TB"];
 	let value = Number(size);
 	let unitIndex = 0;
@@ -325,11 +779,11 @@ function formatSize(size?: number): string {
 	return `${value.toFixed(unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`;
 }
 
-function formatDate(value?: string): string {
+function formatDate(value?: string, langCode = $language): string {
 	if (!value) return "-";
 	const date = new Date(value);
-	if (Number.isNaN(date.getTime())) return "-";
-	return new Intl.DateTimeFormat($language.replace("_", "-"), {
+	if (Number.isNaN(date.getTime()) || date.getFullYear() <= 1970) return "-";
+	return new Intl.DateTimeFormat(langCode.replace("_", "-"), {
 		year: "numeric",
 		month: "2-digit",
 		day: "2-digit",
@@ -338,27 +792,56 @@ function formatDate(value?: string): string {
 	}).format(date);
 }
 
-function getFileIcon(file: FileItem): string {
-	const itemType = file.type || "";
-	if (itemType.startsWith("image/"))
+function getCategoryLabelKey(category: EntryCategory): I18nKey {
+	switch (category) {
+		case "folder":
+			return I18nKey.filesFolder;
+		case "image":
+			return I18nKey.filesTypeImage;
+		case "video":
+			return I18nKey.filesTypeVideo;
+		case "audio":
+			return I18nKey.filesTypeAudio;
+		case "document":
+			return I18nKey.filesTypeDocument;
+		default:
+			return I18nKey.filesTypeOther;
+	}
+}
+
+function formatItemType(item: BrowserItem, langCode = $language): string {
+	const categoryText = getText(getCategoryLabelKey(item.category), langCode);
+	if (item.isDir || !item.extension) return categoryText;
+	return `${categoryText} · ${item.extension.toUpperCase()}`;
+}
+
+function getFileIcon(item: BrowserItem): string {
+	if (item.isDir) return "material-symbols:folder-outline-rounded";
+	if (item.category === "image")
 		return "material-symbols:image-outline-rounded";
-	if (itemType.startsWith("video/"))
+	if (item.category === "video")
 		return "material-symbols:movie-outline-rounded";
-	if (itemType.startsWith("audio/"))
+	if (item.category === "audio")
 		return "material-symbols:audio-file-outline-rounded";
-	if (itemType.includes("pdf"))
+	if (item.extension === "pdf")
 		return "material-symbols:picture-as-pdf-outline-rounded";
 	return "material-symbols:draft-outline-rounded";
 }
 
-function shouldPreviewImage(file: FileItem): boolean {
-	return Boolean(file.link && file.type?.startsWith("image/"));
+function getPreviewImageUrl(item: BrowserItem | null): string {
+	if (!item || item.category !== "image") return "";
+	if (item.rawUrl) return item.rawUrl;
+	if (item.thumb) return item.thumb;
+	return "";
 }
 
 onMount(() => {
 	initialized = true;
-	if (enabled) fetchFiles(0);
-	else isLoading = false;
+	if (enabled) {
+		void fetchDirectory(currentApiPath);
+	} else {
+		isLoading = false;
+	}
 	return () => {
 		initialized = false;
 		if (searchTimer) clearTimeout(searchTimer);
@@ -367,21 +850,31 @@ onMount(() => {
 	};
 });
 
-$: entries = buildEntries(files, currentPath);
-$: pathSegments = currentPath.split("/").filter(Boolean);
+$: activeItems =
+	searchResultItems !== null ? searchResultItems : directoryItems;
+$: filteredSortedItems = activeItems
+	.filter((item) => !typeFilter || item.category === typeFilter)
+	.slice()
+	.sort((a, b) => compareItems(a, b, sort, order));
+$: total = filteredSortedItems.length;
+$: pagedEntries = filteredSortedItems.slice(offset, offset + pageSize);
+$: pathSegments = getRelativeSegments(currentApiPath);
+$: isSearching = searchResultItems !== null && query.trim().length > 0;
 $: canPrevious = offset > 0;
-$: canNext = offset + limit < total;
+$: canNext = offset + pageSize < total;
 $: pageStart = total === 0 ? 0 : offset + 1;
-$: pageEnd = Math.min(offset + limit, total);
+$: pageEnd = Math.min(offset + pageSize, total);
+$: selectedPreviewUrl = getPreviewImageUrl(selectedFile);
+$: selectedOpenUrl = selectedFile ? buildOpenListWebUrl(selectedFile) : "";
 </script>
 
 <div class="files-page">
 	<section class="files-hero card-base">
 		<div>
-			<h1 class="files-title text-90">{getText(I18nKey.files)}</h1>
-			<p class="files-description text-50">{getText(I18nKey.filesDescription)}</p>
+			<h1 class="files-title text-90">{translate(I18nKey.files, $language)}</h1>
+			<p class="files-description text-50">{translate(I18nKey.filesDescription, $language)}</p>
 		</div>
-		<button class="btn-plain files-icon-button" type="button" aria-label={getText(I18nKey.filesRefresh)} on:click={() => fetchFiles(offset)}>
+		<button class="btn-plain files-icon-button" type="button" aria-label={translate(I18nKey.filesRefresh, $language)} on:click={handleRefresh}>
 			<Icon icon="material-symbols:refresh-rounded" />
 		</button>
 	</section>
@@ -389,78 +882,111 @@ $: pageEnd = Math.min(offset + limit, total);
 	<section class="files-toolbar card-base">
 		<label class="files-search">
 			<Icon icon="material-symbols:search-rounded" />
-			<input bind:value={query} placeholder={getText(I18nKey.filesSearch)} aria-label={getText(I18nKey.filesSearch)} on:input={scheduleSearch} />
+			<input
+				bind:value={query}
+				placeholder={translate(I18nKey.filesSearch, $language)}
+				aria-label={translate(I18nKey.filesSearch, $language)}
+				on:input={scheduleSearch}
+			/>
 		</label>
 
-		<select bind:value={type} on:change={() => fetchFiles(0)} aria-label={getText(I18nKey.filesType)}>
+		<select
+			bind:value={typeFilter}
+			on:change={handleFilterOrSortChange}
+			aria-label={translate(I18nKey.filesType, $language)}
+		>
 			{#each typeOptions as option}
-				<option value={option.value}>{option.labelKey ? getText(option.labelKey) : option.label || option.value}</option>
+				<option value={option.value}>{translate(option.labelKey, $language)}</option>
 			{/each}
 		</select>
 
-		<select bind:value={sort} on:change={() => setSort(sort)} aria-label={getText(I18nKey.filesSort)}>
+		<select
+			bind:value={sort}
+			on:change={handleFilterOrSortChange}
+			aria-label={translate(I18nKey.filesSort, $language)}
+		>
 			{#each sortOptions as item}
-				<option value={item}>{item}</option>
+				<option value={item.value}>{translate(item.labelKey, $language)}</option>
 			{/each}
 		</select>
 
 		<button class="btn-plain files-order-button" type="button" on:click={toggleOrder}>
 			<Icon icon={order === "desc" ? "material-symbols:south-rounded" : "material-symbols:north-rounded"} />
-			<span>{getText(order === "desc" ? I18nKey.filesOrderDesc : I18nKey.filesOrderAsc)}</span>
+			<span>{translate(order === "desc" ? I18nKey.filesOrderDesc : I18nKey.filesOrderAsc, $language)}</span>
 		</button>
 	</section>
 
 	<section class="files-breadcrumb card-base">
-		<button class="btn-plain files-crumb" type="button" on:click={openRoot}>
-			<Icon icon="material-symbols:home-rounded" />
-			<span>{getText(I18nKey.filesRoot)}</span>
-		</button>
-		{#each pathSegments as segment, index}
-			<Icon class="files-crumb-separator" icon="fa6-solid:chevron-right" />
-			<button class="btn-plain files-crumb" type="button" on:click={() => openBreadcrumb(index)}>
-				{segment}
+		<div class="files-breadcrumb-trail">
+			<button class="btn-plain files-crumb" type="button" on:click={openRoot}>
+				<Icon icon="material-symbols:home-rounded" />
+				<span>{translate(I18nKey.filesRoot, $language)}</span>
 			</button>
-		{/each}
+			{#each pathSegments as segment, index}
+				<Icon class="files-crumb-separator" icon="fa6-solid:chevron-right" />
+				<button class="btn-plain files-crumb" type="button" on:click={() => openBreadcrumb(index)}>
+					{segment}
+				</button>
+			{/each}
+		</div>
+		{#if dirHeader && !isSearching}
+			<span class="files-dir-header text-50">{dirHeader}</span>
+		{/if}
 	</section>
 
 	{#if !enabled}
-		<section class="files-state card-base text-50">{getText(I18nKey.filesDisabled)}</section>
+		<section class="files-state card-base text-50">{translate(I18nKey.filesDisabled, $language)}</section>
 	{:else if errorMessage}
 		<section class="files-state card-base text-50">
-			{getText(I18nKey.filesLoadFailed)}{errorMessage}
+			{translate(I18nKey.filesLoadFailed, $language)}{errorMessage}
 		</section>
 	{:else if isLoading}
 		<section class="files-state card-base text-50">
 			<Icon icon="material-symbols:progress-activity-rounded" />
-			{getText(I18nKey.filesLoading)}
+			{translate(I18nKey.filesLoading, $language)}
 		</section>
-	{:else if entries.length === 0}
-		<section class="files-state card-base text-50">{getText(I18nKey.filesEmpty)}</section>
+	{:else if pagedEntries.length === 0}
+		<section class="files-state card-base text-50">{translate(I18nKey.filesEmpty, $language)}</section>
 	{:else}
 		<section class="files-content">
 			<div class="files-list card-base">
-				{#each entries as entry}
-					{#if entry.kind === "folder"}
-						<button class="files-row files-folder-row" type="button" on:click={() => openFolder(entry.path)}>
+				{#each pagedEntries as entry (entry.key)}
+					{#if entry.isDir}
+						<button class="files-row files-folder-row" type="button" on:click={() => openFolder(entry.fullPath)}>
 							<span class="files-row-icon files-folder-icon">
 								<Icon icon="material-symbols:folder-outline-rounded" />
 							</span>
 							<span class="files-row-main">
 								<span class="files-row-name text-90">{entry.name}</span>
-								<span class="files-row-meta text-50">{getText(I18nKey.filesFolder)}</span>
+								<span class="files-row-meta text-50">
+									{translate(I18nKey.filesFolder, $language)}
+									{#if isSearching}
+										· {entry.parentPath}
+									{/if}
+								</span>
 							</span>
 							<Icon class="files-row-enter text-30" icon="fa6-solid:chevron-right" />
 						</button>
-					{:else if entry.file}
-						<button class="files-row" type="button" class:selected={selectedFile?.id === entry.file.id} on:click={() => selectFile(entry.file)}>
+					{:else}
+						<button
+							class="files-row"
+							type="button"
+							class:selected={selectedFile?.fullPath === entry.fullPath}
+							on:click={() => selectFile(entry)}
+						>
 							<span class="files-row-icon">
-								<Icon icon={getFileIcon(entry.file)} />
+								<Icon icon={getFileIcon(entry)} />
 							</span>
 							<span class="files-row-main">
 								<span class="files-row-name text-90">{entry.name}</span>
-								<span class="files-row-meta text-50">{formatSize(entry.file.size)} · {entry.file.type || "-"}</span>
+								<span class="files-row-meta text-50">
+									{formatSize(entry.size)} · {formatItemType(entry, $language)}
+									{#if isSearching}
+										· {entry.parentPath}
+									{/if}
+								</span>
 							</span>
-							<span class="files-row-date text-50">{formatDate(entry.file.modifiedAt)}</span>
+							<span class="files-row-date text-50">{formatDate(entry.modifiedAt, $language)}</span>
 						</button>
 					{/if}
 				{/each}
@@ -468,54 +994,71 @@ $: pageEnd = Math.min(offset + limit, total);
 
 			<aside class="files-detail card-base">
 				{#if selectedFile}
-					{#if shouldPreviewImage(selectedFile)}
-						<img class="files-preview" src={selectedFile.link} alt={selectedFile.name} loading="lazy" referrerpolicy="no-referrer" />
+					{#if selectedPreviewUrl}
+						<img
+							class="files-preview"
+							src={selectedPreviewUrl}
+							alt={selectedFile.name}
+							loading="lazy"
+							referrerpolicy="no-referrer"
+						/>
 					{:else}
 						<div class="files-preview-placeholder">
 							<Icon icon={getFileIcon(selectedFile)} />
 						</div>
 					{/if}
 					<div class="files-detail-header">
-						<h2 class="files-detail-title text-90">{getDisplayName(selectedFile)}</h2>
-						{#if selectedFile.link}
-							<a class="btn-plain files-open-link" href={selectedFile.link} target="_blank" rel="noopener noreferrer">
+						<h2 class="files-detail-title text-90">{selectedFile.name}</h2>
+						{#if selectedOpenUrl && !isDetailLoading}
+							<a
+								class="btn-plain files-open-link"
+								href={selectedOpenUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+							>
 								<Icon icon="material-symbols:open-in-new-rounded" />
-								<span>{getText(I18nKey.filesOpen)}</span>
+								<span>{translate(I18nKey.filesOpen, $language)}</span>
 							</a>
 						{/if}
 					</div>
 					{#if isDetailLoading}
-						<p class="files-detail-loading text-50">{getText(I18nKey.filesLoading)}</p>
+						<p class="files-detail-loading text-50">{translate(I18nKey.filesLoading, $language)}</p>
 					{/if}
 					{#if detailError}
-						<p class="files-detail-loading text-50">{getText(I18nKey.filesLoadFailed)}{detailError}</p>
+						<p class="files-detail-loading text-50">{translate(I18nKey.filesLoadFailed, $language)}{detailError}</p>
 					{/if}
 					<dl class="files-meta-list">
 						<div>
-							<dt class="text-50">{getText(I18nKey.filesSize)}</dt>
+							<dt class="text-50">{translate(I18nKey.filesPath, $language)}</dt>
+							<dd class="text-90">{selectedFile.fullPath}</dd>
+						</div>
+						<div>
+							<dt class="text-50">{translate(I18nKey.filesSize, $language)}</dt>
 							<dd class="text-90">{formatSize(selectedFile.size)}</dd>
 						</div>
 						<div>
-							<dt class="text-50">{getText(I18nKey.filesType)}</dt>
-							<dd class="text-90">{selectedFile.type || "-"}</dd>
+							<dt class="text-50">{translate(I18nKey.filesType, $language)}</dt>
+							<dd class="text-90">{formatItemType(selectedFile, $language)}</dd>
 						</div>
 						<div>
-							<dt class="text-50">{getText(I18nKey.filesModifiedAt)}</dt>
-							<dd class="text-90">{formatDate(selectedFile.modifiedAt)}</dd>
+							<dt class="text-50">{translate(I18nKey.filesModifiedAt, $language)}</dt>
+							<dd class="text-90">{formatDate(selectedFile.modifiedAt, $language)}</dd>
 						</div>
 						<div>
-							<dt class="text-50">{getText(I18nKey.filesCreatedAt)}</dt>
-							<dd class="text-90">{formatDate(selectedFile.createdAt)}</dd>
+							<dt class="text-50">{translate(I18nKey.filesCreatedAt, $language)}</dt>
+							<dd class="text-90">{formatDate(selectedFile.createdAt, $language)}</dd>
 						</div>
-						<div>
-							<dt class="text-50">{getText(I18nKey.filesUpdatedAt)}</dt>
-							<dd class="text-90">{formatDate(selectedFile.updatedAt)}</dd>
-						</div>
+						{#if selectedFile.provider}
+							<div>
+								<dt class="text-50">{translate(I18nKey.filesProvider, $language)}</dt>
+								<dd class="text-90">{selectedFile.provider}</dd>
+							</div>
+						{/if}
 					</dl>
 				{:else}
 					<div class="files-detail-empty text-50">
 						<Icon icon="material-symbols:info-outline-rounded" />
-						{getText(I18nKey.filesDetails)}
+						{translate(I18nKey.filesDetails, $language)}
 					</div>
 				{/if}
 			</aside>
@@ -524,18 +1067,32 @@ $: pageEnd = Math.min(offset + limit, total);
 
 	<section class="files-pagination card-base">
 		<div class="text-50">
-			{getText(I18nKey.filesTotal)}: {total}
+			{translate(I18nKey.filesTotal, $language)}: {total}
 			{#if total > 0}
 				<span> · {pageStart}-{pageEnd}</span>
 			{/if}
 		</div>
 		<div class="files-page-actions">
-			<button class="btn-plain files-page-button" type="button" disabled={!canPrevious} on:click={() => fetchFiles(Math.max(0, offset - limit))}>
+			<button
+				class="btn-plain files-page-button"
+				type="button"
+				disabled={!canPrevious}
+				on:click={() => {
+					offset = Math.max(0, offset - pageSize);
+				}}
+			>
 				<Icon icon="fa6-solid:chevron-left" />
-				<span>{getText(I18nKey.filesPrevious)}</span>
+				<span>{translate(I18nKey.filesPrevious, $language)}</span>
 			</button>
-			<button class="btn-plain files-page-button" type="button" disabled={!canNext} on:click={() => fetchFiles(offset + limit)}>
-				<span>{getText(I18nKey.filesNext)}</span>
+			<button
+				class="btn-plain files-page-button"
+				type="button"
+				disabled={!canNext}
+				on:click={() => {
+					offset = offset + pageSize;
+				}}
+			>
+				<span>{translate(I18nKey.filesNext, $language)}</span>
 				<Icon icon="fa6-solid:chevron-right" />
 			</button>
 		</div>
@@ -644,8 +1201,28 @@ $: pageEnd = Math.min(offset + limit, total);
 	.files-breadcrumb {
 		display: flex;
 		align-items: center;
-		gap: 0.375rem;
+		justify-content: space-between;
+		gap: 0.75rem;
 		overflow-x: auto;
+	}
+
+	.files-breadcrumb-trail {
+		display: flex;
+		align-items: center;
+		gap: 0.375rem;
+		min-width: 0;
+	}
+
+	.files-dir-header {
+		flex: 0 0 auto;
+		font-size: 0.8125rem;
+		padding: 0.2rem 0.625rem;
+		border-radius: 0.5rem;
+		background: rgba(0, 0, 0, 0.04);
+	}
+
+	:global(.dark) .files-dir-header {
+		background: rgba(255, 255, 255, 0.06);
 	}
 
 	.files-crumb {

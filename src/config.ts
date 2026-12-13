@@ -223,7 +223,11 @@ export const FavoritesConfig: FavoritesConfigType = {
 
 export const FilesConfig: FilesConfigType = {
 	enable: true,
-	apiBaseUrl: "https://cf-files.zjh.li/api/files", // 文件 API 基础地址，如 https://example.com/api/files
+	source: "api", // json: 读取 src/data/files.json；api: 请求 OpenList 实例接口
+	apiBaseUrl: "https://ol.zcx.app", // OpenList 实例地址，如 https://ol.zcx.app
+	rootPath: "/", // 起始浏览目录
+	perPage: 50, // 每页展示条数
+	jsonPath: "src/data/files.json", // OpenList 静态回退数据文件
 };
 
 export const navBarConfig: NavBarConfig = {

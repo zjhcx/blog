@@ -5,14 +5,26 @@ import { FilesConfig } from "@/config";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getFilesInitialSnapshot } from "@utils/files";
 
 export function getStaticPaths() {
 	return getAllLocaleRestParams();
 }
 
 const currentLang = getLocaleFromPath(Astro.url.pathname);
+const source = FilesConfig.source ?? "api";
+const { snapshot, errorMessage } = await getFilesInitialSnapshot();
 ---
 
 <MainGridLayout title={i18n(I18nKey.files, currentLang)} description={i18n(I18nKey.filesDescription, currentLang)}>
-    <FileBrowser client:load enabled={FilesConfig.enable} apiBaseUrl={FilesConfig.apiBaseUrl} />
+    <FileBrowser
+		client:load
+		enabled={FilesConfig.enable}
+		source={source}
+		apiBaseUrl={FilesConfig.apiBaseUrl}
+		rootPath={FilesConfig.rootPath ?? "/"}
+		perPage={FilesConfig.perPage ?? 50}
+		initialSnapshot={snapshot}
+		initialError={errorMessage}
+	/>
 </MainGridLayout>

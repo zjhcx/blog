@@ -181,6 +181,14 @@ export const th: Translation = {
 	[Key.filesSort]: "Sort",
 	[Key.filesOrderDesc]: "Desc",
 	[Key.filesOrderAsc]: "Asc",
+	[Key.filesName]: "ชื่อ",
+	[Key.filesPath]: "เส้นทาง",
+	[Key.filesProvider]: "ผู้ให้บริการ",
+	[Key.filesTypeImage]: "รูปภาพ",
+	[Key.filesTypeVideo]: "วิดีโอ",
+	[Key.filesTypeAudio]: "เสียง",
+	[Key.filesTypeDocument]: "เอกสาร",
+	[Key.filesTypeOther]: "อื่นๆ",
 
 
 	[Key.tags]: "ป้ายกำกับ",
