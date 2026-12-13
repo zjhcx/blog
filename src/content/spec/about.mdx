@@ -1,8 +1,12 @@
 ---
 ---
 import { Icon } from "astro-icon/components";
+import { getGithubStats } from "@/utils/github-stats";
+import { formatCompactNumber, formatDate, getSiteStats } from "@/utils/site-stats";
 
-export const mockTechStack = [
+export const techStack = [
+	{ name: "C++", icon: "mdi:language-cpp" },
+	{ name: "Rust", icon: "fa6-brands:rust" },
 	{ name: "TypeScript", icon: "fa6-brands:js" },
 	{ name: "Astro", icon: "material-symbols:rocket-launch-outline-rounded" },
 	{ name: "Svelte", icon: "material-symbols:bolt-rounded" },
@@ -15,30 +19,29 @@ export const mockTechStack = [
 	{ name: "Git", icon: "fa6-brands:git-alt" },
 ];
 
-export const mockGithubStats = [
-	{ label: "Stars", value: "128" },
-	{ label: "Commits", value: "1,420" },
-	{ label: "Repos", value: "36" },
-	{ label: "PRs", value: "84" },
-];
+export const [ghData, siteData] = await Promise.all([
+	getGithubStats({ username: "zjhcx", source: "api", weeks: 16 }),
+	getSiteStats(),
+]);
 
-export const mockSiteStats = [
-	{ label: "文章数目", value: "12" },
-	{ label: "本站总字数", value: "24.8k" },
-	{ label: "运行天数", value: "180 天" },
-	{ label: "总访问量", value: "18.6k" },
-];
-
-export const mockHeatmap = Array.from({ length: 16 }, (_, w) =>
-	Array.from({ length: 7 }, (_, d) => {
-		const seed = (w * 11 + d * 7 + (w ^ d) * 3) % 13;
-		if (seed <= 3) return 0;
-		if (seed <= 6) return 1;
-		if (seed <= 9) return 2;
-		if (seed <= 11) return 3;
-		return 4;
-	}),
+export const runningDays = Math.max(
+	1,
+	Math.floor((Date.now() - siteData.startedAt.getTime()) / 86_400_000),
 );
+
+export const githubStats = [
+	{ label: "Stars", value: ghData.stars.toLocaleString() },
+	{ label: "Repos", value: ghData.repos.toLocaleString() },
+	{ label: "Contributions", value: ghData.totalContributions.toLocaleString() },
+	{ label: "Followers", value: ghData.followers.toLocaleString() },
+];
+
+export const siteStats = [
+	{ label: "文章数目", value: String(siteData.postCount) },
+	{ label: "本站总字数", value: formatCompactNumber(siteData.wordCount) },
+	{ label: "运行天数", value: `${runningDays} 天` },
+	{ label: "最后更新", value: formatDate(siteData.lastUpdatedAt) },
+];
 
 export const levelClasses = [
 	"bg-black/[0.06] dark:bg-white/[0.08]",
@@ -69,7 +72,7 @@ export const levelClasses = [
 				技术栈
 			</h2>
 			<div class="flex flex-wrap gap-2">
-				{mockTechStack.map((tech) => (
+				{techStack.map((tech) => (
 					<span class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--btn-regular-bg)] px-2.5 py-1 text-xs font-medium text-[var(--btn-content)] dark:text-white/80">
 						<Icon name={tech.icon} class="text-sm text-[var(--primary)]" />
 						{tech.name}
@@ -80,12 +83,22 @@ export const levelClasses = [
 
 		{/* GH 统计 */}
 		<section class="flex flex-col gap-3 rounded-2xl border border-[var(--line-divider)] bg-[var(--btn-plain-bg-hover)]/40 p-5 transition">
-			<h2 class="text-90 flex items-center gap-2 text-lg font-bold">
-				<Icon name="fa6-brands:github" class="text-xl text-[var(--primary)]" />
-				GH 统计
-			</h2>
+			<div class="flex items-center justify-between gap-2">
+				<h2 class="text-90 flex items-center gap-2 text-lg font-bold">
+					<Icon name="fa6-brands:github" class="text-xl text-[var(--primary)]" />
+					GH 统计
+				</h2>
+				<a
+					href={`https://github.com/${ghData.username}`}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="text-50 hover:text-[var(--primary)] text-xs transition"
+				>
+					@{ghData.username}
+				</a>
+			</div>
 			<div class="grid grid-cols-2 gap-2.5">
-				{mockGithubStats.map((stat) => (
+				{githubStats.map((stat) => (
 					<div class="rounded-xl bg-[var(--card-bg)]/80 px-3.5 py-2.5">
 						<div class="text-50 text-xs">{stat.label}</div>
 						<div class="mt-0.5 text-xl font-bold tabular-nums text-[var(--primary)]">
@@ -103,7 +116,7 @@ export const levelClasses = [
 				网站统计
 			</h2>
 			<div class="grid grid-cols-2 gap-2.5">
-				{mockSiteStats.map((stat) => (
+				{siteStats.map((stat) => (
 					<div class="rounded-xl bg-[var(--card-bg)]/80 px-3.5 py-2.5">
 						<div class="text-50 text-xs">{stat.label}</div>
 						<div class="mt-0.5 text-lg font-bold tabular-nums text-[var(--primary)]">
@@ -116,18 +129,28 @@ export const levelClasses = [
 
 		{/* 提交热力图 */}
 		<section class="flex flex-col justify-between gap-3 rounded-2xl border border-[var(--line-divider)] bg-[var(--btn-plain-bg-hover)]/40 p-5 transition">
-			<h2 class="text-90 flex items-center gap-2 text-lg font-bold">
-				<Icon name="material-symbols:calendar-month-outline-rounded" class="text-xl text-[var(--primary)]" />
-				提交热力图
-			</h2>
+			<div class="flex items-center justify-between gap-2">
+				<h2 class="text-90 flex items-center gap-2 text-lg font-bold">
+					<Icon name="material-symbols:calendar-month-outline-rounded" class="text-xl text-[var(--primary)]" />
+					提交热力图
+				</h2>
+				<span class="text-50 text-xs tabular-nums">
+					近一年 {ghData.totalContributions.toLocaleString()} 次
+				</span>
+			</div>
 			<div class="overflow-x-auto pb-1">
-				<div class="grid min-w-[240px] grid-flow-col grid-rows-7 gap-1" role="img" aria-label="提交热力图">
-					{mockHeatmap.map((week) =>
-						week.map((level) => (
-							<span class={`aspect-square w-full min-w-[10px] rounded-[3px] ${levelClasses[level]}`} />
-						)),
-					)}
-				</div>
+				{ghData.contributions.length > 0 ? (
+					<div class="grid min-w-[240px] grid-flow-col grid-rows-7 gap-1" role="img" aria-label="提交热力图">
+						{ghData.contributions.map((day) => (
+							<span
+								title={`${day.date}`}
+								class={`aspect-square w-full min-w-[10px] rounded-[3px] ${levelClasses[day.level]}`}
+							/>
+						))}
+					</div>
+				) : (
+					<p class="text-50 text-xs">暂无提交数据。</p>
+				)}
 			</div>
 			<div class="text-50 flex items-center justify-end gap-1.5 text-xs">
 				<span>少</span>
