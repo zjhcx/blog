@@ -24,6 +24,7 @@ const interval = 50;
                 description={entry.data.description}
                 draft={entry.data.draft}
                 expired={entry.data.expired}
+                ai={entry.data.ai}
                 class:list="onload-animation"
                 style={`animation-delay: calc(var(--content-delay) + ${delay++ * interval}ms);`}
         ></PostCard>

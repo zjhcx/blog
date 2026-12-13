@@ -244,4 +244,10 @@ export const es: Translation = {
 	[Key.postExpired]: "Desactualizado",
 	[Key.postExpiredNotice]: "Este artículo está desactualizado y puede que ya no aplique.",
 	[Key.postExpiredJumpNew]: "Ir al artículo nuevo",
+	[Key.postAiNone]: "Escrito a mano",
+	[Key.postAiPolish]: "Pulido con IA",
+	[Key.postAiAigc]: "AIGC",
+	[Key.postAiNoneNotice]: "Escrito íntegramente por humanos sin IA",
+	[Key.postAiPolishNotice]: "Escrito por humanos y pulido con ayuda de IA",
+	[Key.postAiAigcNotice]: "Contenido generado principalmente por IA (AIGC)",
 };

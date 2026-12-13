@@ -122,6 +122,10 @@ async function computeRawSortedPosts(
 				...source.data,
 				expired: Boolean(source.data.expired || rootPost.data.expired),
 				new: source.data.new || rootPost.data.new,
+				ai:
+					source.data.ai && source.data.ai !== "none"
+						? source.data.ai
+						: rootPost.data.ai,
 				image: source.data.image || rootPost.data.image,
 				resolvedSlug,
 				prevTitle: "",

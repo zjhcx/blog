@@ -1,5 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
+import type { PostAiMode } from "../content.config";
 import I18nKey from "../i18n/i18nKey";
 import { getLocaleFromPath } from "../i18n/locales";
 import { i18n } from "../i18n/translation";
@@ -13,6 +14,7 @@ interface Props {
 	updated?: Date;
 	tags: string[];
 	category: string | null;
+	ai?: PostAiMode;
 	hideTagsForMobile?: boolean;
 	hideUpdateDate?: boolean;
 }
@@ -21,11 +23,34 @@ const {
 	updated,
 	tags,
 	category,
+	ai = "none",
 	hideTagsForMobile = false,
 	hideUpdateDate = false,
 } = Astro.props;
 const className = Astro.props.class;
 const currentLang = getLocaleFromPath(Astro.url.pathname);
+
+const aiMetaMap: Record<
+	PostAiMode,
+	{ icon: string; labelKey: I18nKey; noticeKey: I18nKey }
+> = {
+	none: {
+		icon: "material-symbols:ink-pen-outline-rounded",
+		labelKey: I18nKey.postAiNone,
+		noticeKey: I18nKey.postAiNoneNotice,
+	},
+	polish: {
+		icon: "material-symbols:auto-fix-normal-outline-rounded",
+		labelKey: I18nKey.postAiPolish,
+		noticeKey: I18nKey.postAiPolishNotice,
+	},
+	aigc: {
+		icon: "material-symbols:smart-toy-outline-rounded",
+		labelKey: I18nKey.postAiAigc,
+		noticeKey: I18nKey.postAiAigcNotice,
+	},
+};
+const aiMeta = aiMetaMap[ai] ?? aiMetaMap.none;
 ---
 
 <div class:list={["flex flex-wrap text-neutral-500 dark:text-neutral-400 items-center gap-4 gap-x-4 gap-y-2", className]}>
@@ -81,5 +106,15 @@ const currentLang = getLocaleFromPath(Astro.url.pathname);
             ))}
             {!(tags && tags.length > 0) && <div class="transition text-50 text-sm font-medium">{i18n(I18nKey.noTags, currentLang)}</div>}
         </div>
+    </div>
+
+    <!-- ai status -->
+    <div class="flex items-center" title={i18n(aiMeta.noticeKey, currentLang)}>
+        <div class="meta-icon">
+            <Icon name={aiMeta.icon} class="text-xl"></Icon>
+        </div>
+        <span class="text-50 text-sm font-medium whitespace-nowrap">
+            {i18n(aiMeta.labelKey, currentLang)}
+        </span>
     </div>
 </div>

@@ -240,4 +240,10 @@ export const zh_CN: Translation = {
 	[Key.postExpired]: "已过期",
 	[Key.postExpiredNotice]: "本文内容已过期，可能不再适用。",
 	[Key.postExpiredJumpNew]: "前往新文章",
+	[Key.postAiNone]: "手搓",
+	[Key.postAiPolish]: "AI 润色",
+	[Key.postAiAigc]: "AIGC",
+	[Key.postAiNoneNotice]: "本文由人工独立撰写，未使用 AI",
+	[Key.postAiPolishNotice]: "本文由人工撰写，并经 AI 辅助润色",
+	[Key.postAiAigcNotice]: "本文内容主要由 AI 生成（AIGC）",
 };

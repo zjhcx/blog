@@ -2,6 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import path from "node:path";
 import { Icon } from "astro-icon/components";
+import type { PostAiMode } from "../content.config";
 import I18nKey from "../i18n/i18nKey";
 import { getLocaleFromPath } from "../i18n/locales";
 import { i18n } from "../i18n/translation";
@@ -23,6 +24,7 @@ interface Props {
 	description: string;
 	draft: boolean;
 	expired?: boolean;
+	ai?: PostAiMode;
 	style: string;
 }
 const {
@@ -36,6 +38,7 @@ const {
 	image,
 	description,
 	expired = false,
+	ai = "none",
 	style,
 } = Astro.props;
 const className = Astro.props.class;
@@ -69,7 +72,7 @@ const { remarkPluginFrontmatter } = await render(entry);
         </a>
 
         <!-- metadata -->
-        <PostMetadata published={published} updated={updated} tags={tags} category={category} hideTagsForMobile={true} hideUpdateDate={true} class="mb-4"></PostMetadata>
+        <PostMetadata published={published} updated={updated} tags={tags} category={category} ai={ai} hideTagsForMobile={true} hideUpdateDate={true} class="mb-4"></PostMetadata>
 
         <!-- description -->
         <div class:list={["transition text-75 mb-3.5 pr-4", {"line-clamp-2 md:line-clamp-1": !description}]}>

@@ -243,4 +243,10 @@ export const vi: Translation = {
 	[Key.postExpired]: "Đã hết hạn",
 	[Key.postExpiredNotice]: "Nội dung bài viết này đã cũ và có thể không còn phù hợp.",
 	[Key.postExpiredJumpNew]: "Đi tới bài viết mới",
+	[Key.postAiNone]: "Tự viết",
+	[Key.postAiPolish]: "AI trau chuốt",
+	[Key.postAiAigc]: "AIGC",
+	[Key.postAiNoneNotice]: "Bài viết được viết hoàn toàn thủ công không dùng AI",
+	[Key.postAiPolishNotice]: "Bài viết do người viết và được AI hỗ trợ trau chuốt",
+	[Key.postAiAigcNotice]: "Nội dung bài viết chủ yếu do AI tạo (AIGC)",
 };

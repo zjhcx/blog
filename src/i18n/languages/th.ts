@@ -241,4 +241,10 @@ export const th: Translation = {
 	[Key.postExpired]: "หมดอายุแล้ว",
 	[Key.postExpiredNotice]: "เนื้อหาบทความนี้ล้าสมัยแล้วและอาจใช้ไม่ได้ในปัจจุบัน",
 	[Key.postExpiredJumpNew]: "ไปยังบทความใหม่",
+	[Key.postAiNone]: "เขียนเอง",
+	[Key.postAiPolish]: "AI ขัดเกลา",
+	[Key.postAiAigc]: "AIGC",
+	[Key.postAiNoneNotice]: "บทความนี้เขียนขึ้นโดยมนุษย์ทั้งหมดโดยไม่ใช้ AI",
+	[Key.postAiPolishNotice]: "บทความนี้เขียนโดยมนุษย์และใช้ AI ช่วยขัดเกลาภาษา",
+	[Key.postAiAigcNotice]: "บทความนี้สร้างโดย AI เป็นหลัก (AIGC)",
 };

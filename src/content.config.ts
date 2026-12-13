@@ -2,6 +2,53 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
+export const POST_AI_MODES = ["none", "polish", "aigc"] as const;
+export type PostAiMode = (typeof POST_AI_MODES)[number];
+
+function normalizePostAi(val: unknown): unknown {
+	if (val === undefined || val === null || val === "" || val === false) {
+		return "none";
+	}
+	if (val === true) {
+		return "aigc";
+	}
+	if (typeof val === "string") {
+		const normalized = val.trim().toLowerCase().replace(/\s+/g, "");
+		if (
+			normalized === "" ||
+			normalized === "none" ||
+			normalized === "false" ||
+			normalized === "human" ||
+			normalized === "manual" ||
+			normalized === "handcrafted" ||
+			normalized === "无ai" ||
+			normalized === "无" ||
+			normalized === "手搓"
+		) {
+			return "none";
+		}
+		if (
+			normalized === "polish" ||
+			normalized === "polished" ||
+			normalized === "assist" ||
+			normalized === "assisted" ||
+			normalized === "ai润色" ||
+			normalized === "润色"
+		) {
+			return "polish";
+		}
+		if (
+			normalized === "aigc" ||
+			normalized === "ai" ||
+			normalized === "true" ||
+			normalized === "generated"
+		) {
+			return "aigc";
+		}
+	}
+	return val;
+}
+
 const postsCollection = defineCollection({
 	loader: glob({
 		pattern: "**/[^_]*.{md,mdx}",
@@ -14,6 +61,7 @@ const postsCollection = defineCollection({
 		draft: z.boolean().optional().default(false),
 		expired: z.boolean().optional().default(false),
 		new: z.string().optional().default(""),
+		ai: z.preprocess(normalizePostAi, z.enum(POST_AI_MODES)).default("none"),
 		description: z.string().optional().default(""),
 		image: z.string().optional().default(""),
 		tags: z.array(z.string()).optional().default([]),

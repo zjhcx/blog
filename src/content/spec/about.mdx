@@ -5,14 +5,15 @@ import { getGithubStats } from "@/utils/github-stats";
 import { formatCompactNumber, formatDate, getSiteStats } from "@/utils/site-stats";
 
 export const techStack = [
+	{ name: "Go", icon: "fa6-brands:golang" },
 	{ name: "C++", icon: "mdi:language-cpp" },
 	{ name: "Rust", icon: "fa6-brands:rust" },
+	{ name: "Python", icon: "fa6-brands:python" },
 	{ name: "TypeScript", icon: "fa6-brands:js" },
 	{ name: "Astro", icon: "material-symbols:rocket-launch-outline-rounded" },
 	{ name: "Svelte", icon: "material-symbols:bolt-rounded" },
 	{ name: "Tailwind CSS", icon: "material-symbols:palette-outline" },
 	{ name: "Node.js", icon: "fa6-brands:node-js" },
-	{ name: "Go", icon: "fa6-brands:golang" },
 	{ name: "Cloudflare", icon: "fa6-brands:cloudflare" },
 	{ name: "Docker", icon: "fa6-brands:docker" },
 	{ name: "Linux", icon: "fa6-brands:linux" },
@@ -58,9 +59,19 @@ export const levelClasses = [
 			<span class="mr-3 inline-block h-6 w-1 rounded-md bg-[var(--primary)]" />
 			介绍
 		</h1>
-		<p class="text-75 pl-4 text-sm leading-7 md:text-base">
-			巴拉巴拉：这里是占位自我介绍，热爱开源、全栈开发与折腾自托管服务，平时在这里记录技术笔记、实用工具与建站实践。欢迎在下方留言交流！
-		</p>
+		<div class="text-75 space-y-2.5 pl-4 text-sm leading-7 md:text-base">
+			<p>
+				你好，我是 <strong class="text-90 font-semibold">Chenxi</strong>（GitHub{" "}
+				<a href="https://github.com/zjhcx" target="_blank" rel="noopener noreferrer" class="link font-medium text-[var(--primary)]">@zjhcx</a>），一名维护个人网站、自托管服务与开源项目的开发者。日常常用 Go、C++、Rust、Python 与 TypeScript，关注高性能后端、Cloudflare Workers、对象存储与代理加速、Linux 桌面生态，以及 GPU 渲染、动作捕捉与 VR 方向的实践。
+			</p>
+			<p>
+				本站（<a href="https://zjh.li/" class="link font-medium text-[var(--primary)]">zjh.li</a>）用于记录技术笔记与建站折腾，公开应用与小工具统一托管在{" "}
+				<a href="https://zcx.app/" target="_blank" rel="noopener noreferrer" class="link font-medium text-[var(--primary)]">zcx.app</a>。开源方面，曾为{" "}
+				<a href="https://github.com/OpenListTeam/OpenList/pull/2543" target="_blank" rel="noopener noreferrer" class="link font-medium text-[var(--primary)]">OpenList</a>{" "}
+				贡献钉钉文档（AliDoc）驱动与文档，维护让 Android 平板充当 GNOME Wayland 独立扩展屏的{" "}
+				<a href="https://github.com/zjhcx/extraspace" target="_blank" rel="noopener noreferrer" class="link font-medium text-[var(--primary)]">Extraspace</a>，也在业余时间探索基于 Linux / Rust 的原生虚拟主播动捕与渲染流程。欢迎在下方留言交流！
+			</p>
+		</div>
 	</section>
 
 	{/* 2x2 Bento 卡片区域 */}

@@ -2,6 +2,7 @@
 title: 服务
 published: 2026-12-12
 description: 自建在线服务汇总，目前提供 GitHub 信息卡片生成服务（支持组织、用户、仓库、Release、提交、PR 与 Issue）。
+ai: aigc
 ---
 
 这里汇总了我目前维护和对外开放的在线服务，后续会持续更新。

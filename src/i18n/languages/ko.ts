@@ -241,4 +241,10 @@ export const ko: Translation = {
 	[Key.postExpired]: "만료됨",
 	[Key.postExpiredNotice]: "이 글의 내용은 오래되어 더 이상 유효하지 않을 수 있습니다.",
 	[Key.postExpiredJumpNew]: "새 글로 이동",
+	[Key.postAiNone]: "수기 작성",
+	[Key.postAiPolish]: "AI 다듬기",
+	[Key.postAiAigc]: "AIGC",
+	[Key.postAiNoneNotice]: "AI를 사용하지 않고 직접 작성한 글입니다",
+	[Key.postAiPolishNotice]: "직접 작성 후 AI의 도움을 받아 다듬은 글입니다",
+	[Key.postAiAigcNotice]: "주로 AI로 생성된 글(AIGC)입니다",
 };

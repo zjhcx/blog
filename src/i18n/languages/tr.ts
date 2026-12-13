@@ -242,4 +242,10 @@ export const tr: Translation = {
 	[Key.postExpired]: "Süresi doldu",
 	[Key.postExpiredNotice]: "Bu yazının içeriği güncelliğini yitirmiş olabilir.",
 	[Key.postExpiredJumpNew]: "Yeni yazıya git",
+	[Key.postAiNone]: "El yapımı",
+	[Key.postAiPolish]: "YZ ile düzenlendi",
+	[Key.postAiAigc]: "AIGC",
+	[Key.postAiNoneNotice]: "Tamamen yapay zeka kullanılmadan insan tarafından yazıldı",
+	[Key.postAiPolishNotice]: "İnsan tarafından yazıldı ve yapay zeka desteğiyle düzenlendi",
+	[Key.postAiAigcNotice]: "İçerik ağırlıklı olarak yapay zeka tarafından üretildi (AIGC)",
 };

@@ -243,4 +243,10 @@ export const id: Translation = {
 	[Key.postExpired]: "Kedaluwarsa",
 	[Key.postExpiredNotice]: "Konten artikel ini sudah usang dan mungkin tidak lagi berlaku.",
 	[Key.postExpiredJumpNew]: "Buka artikel baru",
+	[Key.postAiNone]: "Ditulis manual",
+	[Key.postAiPolish]: "Dipoles AI",
+	[Key.postAiAigc]: "AIGC",
+	[Key.postAiNoneNotice]: "Ditulis sepenuhnya oleh manusia tanpa AI",
+	[Key.postAiPolishNotice]: "Ditulis oleh manusia dan dipoles dengan bantuan AI",
+	[Key.postAiAigcNotice]: "Konten utamanya dihasilkan oleh AI (AIGC)",
 };

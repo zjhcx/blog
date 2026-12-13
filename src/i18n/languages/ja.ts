@@ -241,4 +241,10 @@ export const ja: Translation = {
 	[Key.postExpired]: "期限切れ",
 	[Key.postExpiredNotice]: "この記事の内容は古くなっており、現在は適用されない可能性があります。",
 	[Key.postExpiredJumpNew]: "新しい記事へ",
+	[Key.postAiNone]: "手書き",
+	[Key.postAiPolish]: "AI推敲",
+	[Key.postAiAigc]: "AIGC",
+	[Key.postAiNoneNotice]: "AIを使用せず人間が執筆した記事です",
+	[Key.postAiPolishNotice]: "人間が執筆し、AIで推敲・校正した記事です",
+	[Key.postAiAigcNotice]: "主にAIによって生成された記事（AIGC）です",
 };

@@ -67,6 +67,13 @@
           "type": "string"
         },
         {
+          "title": "ai",
+          "name": "ai",
+          "type": "choice",
+          "choices": ["none", "polish", "aigc"],
+          "default": "none"
+        },
+        {
           "title": "language",
           "name": "language",
           "type": "string"

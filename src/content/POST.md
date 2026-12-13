@@ -10,5 +10,6 @@ draft: false
 lang:
 expired: false
 new:
+ai: none
 aliases:
 ---

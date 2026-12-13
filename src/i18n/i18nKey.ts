@@ -236,6 +236,12 @@ enum I18nKey {
 	postExpired = "postExpired",
 	postExpiredNotice = "postExpiredNotice",
 	postExpiredJumpNew = "postExpiredJumpNew",
+	postAiNone = "postAiNone",
+	postAiPolish = "postAiPolish",
+	postAiAigc = "postAiAigc",
+	postAiNoneNotice = "postAiNoneNotice",
+	postAiPolishNotice = "postAiPolishNotice",
+	postAiAigcNotice = "postAiAigcNotice",
 }
 
 export default I18nKey;
