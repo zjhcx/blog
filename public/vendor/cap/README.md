@@ -1,6 +1,7 @@
 # Cap client assets
 
-- `cap.min.js`: cap-widget 0.1.58
+- `cap.min.js`: @cap.js/widget 0.1.69
+- `cap-floating.min.js`: @cap.js/widget 0.1.69 (floating mode script)
 - `cap_wasm_bg.wasm`, `hashwx.wasm`: @cap.js/wasm 0.0.8
 - `pako_inflate.min.js`: pako 2.1.0
 
