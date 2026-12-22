@@ -1,0 +1,17 @@
+version: 3
+
+# 仅分析主包管理器 pnpm 的依赖图，避免与根目录同步维护的 package-lock.json 重复扫描
+targets:
+  only:
+    - type: pnpm
+
+# 排除构建产物、框架缓存、编辑器配置及非生产测试目录
+paths:
+  exclude:
+    - "**/node_modules/**"
+    - "dist/**"
+    - ".astro/**"
+    - ".obsidian/**"
+    - "docs/**"
+    - "perf/**"
+    - "tests/**"
