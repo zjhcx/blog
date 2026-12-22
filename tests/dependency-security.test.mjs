@@ -11,6 +11,8 @@ test("npm and pnpm locks contain no vulnerable KaTeX or transitive versions", ()
 	const lock = JSON.parse(
 		fs.readFileSync(new URL("../package-lock.json", import.meta.url), "utf8"),
 	);
+	assert.equal(lock.packages["third_party/diff"]?.version, "9.0.1");
+	assert.equal(lock.packages["third_party/picomatch"]?.version, "4.0.8");
 	for (const [name, entry] of Object.entries(lock.packages)) {
 		if (name.endsWith("/katex") && !name.endsWith("/@types/katex")) {
 			assert.equal(entry.version, "0.19.1", name);
@@ -24,8 +26,16 @@ test("npm and pnpm locks contain no vulnerable KaTeX or transitive versions", ()
 		if (name.endsWith("/glob")) {
 			assert.equal(entry.version, "14.0.9", name);
 		}
-		if (name.endsWith("/picomatch")) {
-			assert.equal(entry.version, "4.0.7", name);
+		if (name === "node_modules/diff" || name.endsWith("/node_modules/diff")) {
+			assert.equal(entry.resolved, "third_party/diff", name);
+			assert.equal(entry.link, true, name);
+		}
+		if (
+			name === "node_modules/picomatch" ||
+			name.endsWith("/node_modules/picomatch")
+		) {
+			assert.equal(entry.resolved, "third_party/picomatch", name);
+			assert.equal(entry.link, true, name);
 		}
 		assert.equal(name.endsWith("/microbundle"), false, name);
 		assert.equal(name.endsWith("/rollup-plugin-terser"), false, name);
@@ -40,11 +50,14 @@ test("npm and pnpm locks contain no vulnerable KaTeX or transitive versions", ()
 		["css-what", "8.1.0"],
 		["domutils", "4.1.2"],
 		["glob", "14.0.9"],
-		["picomatch", "4.0.7"],
+		["diff", "file:third_party/diff"],
+		["picomatch", "file:third_party/picomatch"],
 	];
 	for (const [pkg, expected] of expectedVersions) {
 		const matches = [
-			...pnpmLock.matchAll(new RegExp(`^ {2}'?${pkg}@([^(':\\s>]+)`, "gm")),
+			...pnpmLock.matchAll(
+				new RegExp(`^ {2}'?${pkg}@([^(':\\s>]+(?::[^(':\\s>]+)?)`, "gm"),
+			),
 		].map((m) => m[1]);
 		assert.ok(matches.length > 0, `Expected ${pkg} in pnpm-lock.yaml`);
 		for (const version of matches) {
@@ -103,6 +116,58 @@ test("Swup plugins, SVGO, and anymatch work with upgraded security overrides", a
 	assert.equal(anymatch(["**/*.md", "!**/draft/**"], "posts/hello.md"), true);
 	assert.equal(
 		anymatch(["**/*.md", "!**/draft/**"], "posts/draft/hello.md"),
+		false,
+	);
+});
+
+test("patched diff prevents CVE-2026-147505 stack overflow on synchronous applyPatches", async () => {
+	const astroRequire = createRequire(require.resolve("astro"));
+	const cjsDiff = astroRequire("diff");
+	const esmDiff = await import(astroRequire.resolve("diff"));
+
+	for (const diffMod of [cjsDiff, esmDiff]) {
+		const patches = Array.from({ length: 5000 }, (_, i) =>
+			diffMod.structuredPatch(
+				`file${i}.txt`,
+				`file${i}.txt`,
+				"before\n",
+				"after\n",
+			),
+		);
+		let written = 0;
+		let completed = 0;
+		diffMod.applyPatches(patches, {
+			loadFile(_index, callback) {
+				callback(undefined, "before\n");
+			},
+			patched(_index, content, callback) {
+				assert.equal(content, "after\n");
+				written++;
+				callback();
+			},
+			complete(err) {
+				assert.equal(err, undefined);
+				completed++;
+			},
+		});
+		assert.equal(written, 5000);
+		assert.equal(completed, 1);
+	}
+});
+
+test("patched picomatch prevents CVE-2026-138148 globstar newline filter bypass", () => {
+	const astroRequire = createRequire(require.resolve("astro"));
+	const picomatch = astroRequire("picomatch");
+
+	assert.equal(picomatch.isMatch("hello\nworld", "**"), true);
+	assert.equal(picomatch.isMatch("foo/hello\nworld", "**/*"), true);
+	assert.equal(picomatch.isMatch("foo\nbar/bar", "**/bar"), true);
+	assert.equal(picomatch.isMatch("foo/hello\r\nworld", "**/*"), true);
+
+	const unstorageRequire = createRequire(astroRequire.resolve("unstorage"));
+	const anymatch = unstorageRequire("anymatch");
+	assert.equal(
+		anymatch(["**/*", "!**/secret/**"], "posts/secret/file\nevil.md"),
 		false,
 	);
 });
