@@ -81,7 +81,7 @@ const currentLang = getLocaleFromPath(Astro.url.pathname);
 						>
 							{cover && (
 								<div class="dynamic-cover">
-									<img src={cover} alt={getDynamicTitle(item)} loading="lazy" referrerpolicy="no-referrer" />
+									<img src={cover} alt={getDynamicTitle(item)} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
 									<span class="dynamic-badge">{getDynamicBadge(item)}</span>
 								</div>
 							)}
