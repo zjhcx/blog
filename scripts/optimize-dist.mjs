@@ -1,13 +1,14 @@
-// Parallel post-build optimizer with worker_threads, esbuild inline minification,
-// and content-addressed disk caching.
+// Parallel post-build optimizer with worker_threads, deduplicated inline JS/CSS
+// minification (minified once per unique snippet), and content-addressed disk caching.
 import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v4";
 const CACHE_DIR = path.resolve("node_modules/.cache/optimize-dist", CACHE_VERSION);
 const ROOT = path.resolve("dist");
 const SKIP_DIRS = new Set(["pagefind", "music", "vendor"]);
@@ -32,67 +33,23 @@ async function writeCache(key, buf) {
 	}
 }
 
+const SCRIPT_RE = /(<script\b([^>]*)>)([\s\S]*?)(<\/script>)/gi;
+const STYLE_RE = /(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi;
+const HAS_SRC_RE = /\bsrc\s*=/i;
+const LD_JSON_RE = /\btype\s*=\s*["']?application\/ld\+json["']?/i;
+const NON_JS_SCRIPT_RE = /\btype\s*=\s*["']?(?!text\/javascript|application\/javascript|module)([^"'\s>]+)/i;
+
+function isInlineJsScript(attrs, body) {
+	if (!body || !body.trim()) return false;
+	if (HAS_SRC_RE.test(attrs)) return false;
+	if (LD_JSON_RE.test(attrs)) return false;
+	if (NON_JS_SCRIPT_RE.test(attrs)) return false;
+	return true;
+}
+
 if (!isMainThread) {
-	const { createRequire } = await import("node:module");
 	const { minify } = await import("html-minifier-terser");
-
-	const hmtRequire = createRequire(
-		createRequire(import.meta.url).resolve("html-minifier-terser"),
-	);
-	let terser = null;
-	let CleanCSS = null;
-	try {
-		terser = hmtRequire("terser");
-	} catch {}
-	try {
-		CleanCSS = hmtRequire("clean-css");
-	} catch {}
-
-	const jsMemo = new Map();
-	const cssMemo = new Map();
-	const cleanCssInstance = CleanCSS ? new CleanCSS() : null;
-
-	const minifyJS = terser
-		? async (text, inline) => {
-				if (!text || !text.trim()) return text;
-				const key = `${inline ? "i" : "b"}:${text}`;
-				if (jsMemo.has(key)) return jsMemo.get(key);
-				try {
-					const code = inline ? `function _(){${text}}` : text;
-					const res = await terser.minify(code, { compress: true, mangle: true });
-					const out = res.code ?? text;
-					const result = inline
-						? out.replace(/^function _\(\)\{([\s\S]*)\}$/, "$1")
-						: out;
-					jsMemo.set(key, result);
-					return result;
-				} catch {
-					jsMemo.set(key, text);
-					return text;
-				}
-			}
-		: { compress: true, mangle: true };
-
-	const minifyCSS = cleanCssInstance
-		? (text, type) => {
-				if (!text || !text.trim()) return text;
-				const key = `${type || ""}:${text}`;
-				if (cssMemo.has(key)) return cssMemo.get(key);
-				try {
-					const isInline = type === "inline";
-					const input = isInline ? `a{${text}}` : text;
-					const out = cleanCssInstance.minify(input).styles || text;
-					const result = isInline
-						? out.replace(/^a\{([\s\S]*)\}$/, "$1")
-						: out;
-					cssMemo.set(key, result);
-					return result;
-				} catch {
-					cssMemo.set(key, text);
-					return text;
-				}
-			}
-		: true;
+	const { jsMap, cssMap } = workerData;
 
 	let sharpMod = null;
 	const getSharp = async () => {
@@ -104,15 +61,15 @@ if (!isMainThread) {
 		collapseWhitespace: true,
 		conservativeCollapse: true,
 		collapseBooleanAttributes: true,
-		decodeEntities: true,
-		minifyCSS,
-		minifyJS,
+		decodeEntities: false,
+		minifyCSS: false,
+		minifyJS: false,
 		removeComments: true,
 		ignoreCustomComments: [/^\s*pagefind/],
 		removeRedundantAttributes: true,
 		removeScriptTypeAttributes: false,
 		removeStyleLinkTypeAttributes: true,
-		sortAttributes: true,
+		sortAttributes: false,
 		sortClassName: false,
 		useShortDoctype: true,
 		keepClosingSlash: false,
@@ -133,7 +90,20 @@ if (!isMainThread) {
 			if (outBuf) {
 				cacheHits++;
 			} else {
-				const src = raw.toString("utf8");
+				let src = raw.toString("utf8");
+				if (jsMap.size > 0) {
+					src = src.replace(SCRIPT_RE, (full, open, attrs, body, close) => {
+						if (!isInlineJsScript(attrs, body)) return full;
+						const min = jsMap.get(body);
+						return min !== undefined ? `${open}${min}${close}` : full;
+					});
+				}
+				if (cssMap.size > 0) {
+					src = src.replace(STYLE_RE, (full, open, body, close) => {
+						const min = cssMap.get(body);
+						return min !== undefined ? `${open}${min}${close}` : full;
+					});
+				}
 				try {
 					const out = await minify(src, htmlOptions);
 					outBuf = Buffer.from(out, "utf8");
@@ -204,6 +174,80 @@ if (!isMainThread) {
 		}
 	}
 
+	// Deduplicate and minify unique inline JS/CSS snippets once on the main thread
+	// (only for HTML files not already in the disk cache).
+	const uniqueScripts = new Set();
+	const uniqueStyles = new Set();
+	const uncachedHtmlFiles = [];
+
+	await Promise.all(
+		files
+			.filter((f) => path.extname(f).toLowerCase() === ".html")
+			.map(async (file) => {
+				const raw = await readFile(file);
+				const key = hashKey("html", raw);
+				try {
+					await stat(path.join(CACHE_DIR, key));
+					return;
+				} catch {}
+				uncachedHtmlFiles.push(file);
+				const src = raw.toString("utf8");
+				for (const m of src.matchAll(SCRIPT_RE)) {
+					if (isInlineJsScript(m[2], m[3])) uniqueScripts.add(m[3]);
+				}
+				for (const m of src.matchAll(STYLE_RE)) {
+					if (m[2] && m[2].trim()) uniqueStyles.add(m[2]);
+				}
+			}),
+	);
+
+	const jsMap = new Map();
+	const cssMap = new Map();
+
+	if (uniqueScripts.size > 0 || uniqueStyles.size > 0) {
+		const hmtRequire = createRequire(
+			createRequire(import.meta.url).resolve("html-minifier-terser"),
+		);
+		let terser = null;
+		let CleanCSS = null;
+		try {
+			terser = hmtRequire("terser");
+		} catch {}
+		try {
+			CleanCSS = hmtRequire("clean-css");
+		} catch {}
+
+		if (terser && uniqueScripts.size > 0) {
+			await Promise.all(
+				[...uniqueScripts].map(async (code) => {
+					const key = hashKey("js", Buffer.from(code, "utf8"));
+					const cached = await readCache(key);
+					if (cached) {
+						jsMap.set(code, cached.toString("utf8"));
+						return;
+					}
+					try {
+						const res = await terser.minify(code, { compress: true, mangle: true });
+						const out = res.code ?? code;
+						const best = out.length < code.length ? out : code;
+						jsMap.set(code, best);
+						await writeCache(key, Buffer.from(best, "utf8"));
+					} catch {
+						jsMap.set(code, code);
+					}
+				}),
+			);
+		}
+
+		if (CleanCSS && uniqueStyles.size > 0) {
+			const cleanCss = new CleanCSS();
+			for (const css of uniqueStyles) {
+				const out = cleanCss.minify(css).styles || css;
+				cssMap.set(css, out.length < css.length ? out : css);
+			}
+		}
+	}
+
 	const cpuCount = os.availableParallelism ? os.availableParallelism() : os.cpus().length;
 	const workerCount = Math.min(Math.max(1, cpuCount), 16, files.length || 1);
 	const buckets = Array.from({ length: workerCount }, () => []);
@@ -216,7 +260,9 @@ if (!isMainThread) {
 			.map(
 				(chunk) =>
 					new Promise((resolve, reject) => {
-						const worker = new Worker(selfFile, { workerData: { files: chunk } });
+						const worker = new Worker(selfFile, {
+							workerData: { files: chunk, jsMap, cssMap },
+						});
 						worker.once("message", resolve);
 						worker.once("error", reject);
 						worker.once("exit", (code) => {
