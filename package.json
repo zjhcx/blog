@@ -22,38 +22,38 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/markdown-remark": "^7.3.5",
+    "@astrojs/markdown-remark": "^7.4.0",
     "@astrojs/mdx": "^8.2.0",
-    "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.4",
-    "@astrojs/svelte": "^9.1.2",
-    "@expressive-code/core": "^0.44.3",
-    "@expressive-code/plugin-collapsible-sections": "^0.44.3",
-    "@expressive-code/plugin-line-numbers": "^0.44.3",
-    "@fontsource-variable/jetbrains-mono": "^5.3.0",
-    "@fontsource/roboto": "^5.3.0",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/svelte": "^9.1.7",
+    "@expressive-code/core": "^0.44.4",
+    "@expressive-code/plugin-collapsible-sections": "^0.44.4",
+    "@expressive-code/plugin-line-numbers": "^0.44.4",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource/roboto": "^5.3.1",
     "@iconify-json/fa6-brands": "^1.2.6",
     "@iconify-json/fa6-regular": "^1.2.4",
     "@iconify-json/fa6-solid": "^1.2.4",
-    "@iconify-json/material-symbols": "^1.2.97",
+    "@iconify-json/material-symbols": "^1.2.103",
     "@iconify-json/mdi": "^1.2.3",
-    "@iconify/svelte": "^5.2.4",
+    "@iconify/svelte": "^5.2.5",
     "@swup/astro": "^1.8.0",
     "@tailwindcss/typography": "^0.5.20",
-    "@tailwindcss/vite": "^4.3.4",
-    "astro": "^7.4.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.2",
     "astro-icon": "^1.2.0",
     "github-slugger": "^2.0.0",
     "hastscript": "^9.0.3",
-    "katex": "^0.18.10",
-    "markdown-it": "^15.0.3",
+    "katex": "^0.19.1",
+    "markdown-it": "^15.1.1",
     "mdast-util-to-string": "^4.0.0",
     "pagefind": "^1.6.0",
     "photoswipe": "^5.4.4",
     "reading-time": "^1.5.0",
     "rehype-autolink-headings": "^7.1.0",
     "rehype-components": "^0.3.0",
-    "rehype-expressive-code": "^0.44.3",
+    "rehype-expressive-code": "^0.44.4",
     "rehype-katex": "^7.0.1",
     "rehype-slug": "^6.0.0",
     "remark-directive": "^4.0.0",
@@ -61,38 +61,38 @@
     "remark-github-admonitions-to-directives": "^2.1.0",
     "remark-math": "^6.0.0",
     "remark-sectionize": "^2.1.0",
-    "sanitize-html": "^2.18.1",
-    "sharp": "^0.35.5",
+    "sanitize-html": "^2.19.0",
+    "sharp": "^0.35.6",
     "stylus": "^0.64.0",
-    "svelte": "^5.57.3",
-    "tailwindcss": "^4.3.4",
+    "svelte": "^5.63.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
-    "@astrojs/ts-plugin": "^1.10.12",
-    "@biomejs/biome": "2.6.5",
+    "@astrojs/ts-plugin": "^1.11.1",
+    "@biomejs/biome": "2.6.11",
     "@types/hast": "^3.0.5",
     "@types/markdown-it": "^14.2.0",
     "@types/mdast": "^4.0.4",
     "@types/sanitize-html": "^2.16.2",
-    "@waline/client": "^3.16.2",
+    "@waline/client": "^3.18.0",
     "html-minifier-terser": "^7.2.0",
-    "rollup": "^4.67.4"
+    "rollup": "^5.1.0"
   },
   "overrides": {
     "@tailwindcss/typography": {
-      "postcss-selector-parser": "6.1.5"
+      "postcss-selector-parser": "6.1.6"
     },
     "katex": "$katex",
     "rollup-plugin-terser": {
-      "serialize-javascript": "7.1.4"
+      "serialize-javascript": "7.1.5"
     },
     "stylus": {
-      "glob": "14.0.2"
+      "glob": "14.0.9"
     },
-    "glob@14.0.2": {
-      "minimatch": "11.0.1"
+    "glob@14.0.9": {
+      "minimatch": "11.0.21"
     }
   },
   "allowScripts": {
