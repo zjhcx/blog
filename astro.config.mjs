@@ -1,8 +1,6 @@
 import { unified } from "@astrojs/markdown-remark";
-import sitemap from "@astrojs/sitemap";
-import { readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
 import mdx from "@astrojs/mdx";
+import sitemap from "@astrojs/sitemap";
 import svelte from "@astrojs/svelte";
 import { pluginCollapsibleSections } from "@expressive-code/plugin-collapsible-sections";
 import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
@@ -34,76 +32,33 @@ import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
 import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { iconifyOffline } from "./src/plugins/vite-iconify-offline.mjs";
+import {
+	collectExpiredPostPaths,
+	isExpiredSitemapPage,
+} from "./src/utils/expired-post-paths.ts";
 
 const site = process.env.SITE || siteConfig.url || "https://example.com";
 const base = process.env.SITE_BASE || process.env.BASE_PATH || "/";
 
-const ALL_LOCALE_DIRS = new Set(ALL_PREFIXED_LOCALES);
-const ENABLED_ASTRO_LOCALES = supportedLanguages.map((entry) =>
-	entry.urlPrefix || "zh-cn",
+const ENABLED_ASTRO_LOCALES = supportedLanguages.map(
+	(entry) => entry.urlPrefix || "zh-cn",
 );
 const SITEMAP_LOCALES = Object.fromEntries(
-	supportedLanguages.map((entry) => [entry.urlPrefix || "zh-cn", entry.htmlLang]),
+	supportedLanguages.map((entry) => [
+		entry.urlPrefix || "zh-cn",
+		entry.htmlLang,
+	]),
 );
 
-function collectExpiredPostPaths(postsDir = path.resolve("src/content/posts")) {
-	const entries = [];
-	const walk = (dir, prefix = "") => {
-		for (const item of readdirSync(dir, { withFileTypes: true })) {
-			if (item.name.startsWith("_")) continue;
-			const full = path.join(dir, item.name);
-			if (item.isDirectory()) {
-				// Skip locale translation directories when collecting canonical root posts.
-				if (!prefix && ALL_LOCALE_DIRS.has(item.name.toLowerCase())) continue;
-				walk(full, prefix ? `${prefix}/${item.name}` : item.name);
-			} else if (/\.mdx?$/i.test(item.name)) {
-				const raw = readFileSync(full, "utf8");
-				const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "";
-				const isDraft = /^\s*draft\s*:\s*true\b/im.test(fm);
-				if (isDraft) continue;
-				const expired = /^\s*expired\s*:\s*true\b/im.test(fm);
-				const titleMatch = fm.match(/^\s*title\s*:\s*(.+)$/m);
-				const title = (titleMatch?.[1] ?? "")
-					.trim()
-					.replace(/^["']|["']$/g, "")
-					.toLowerCase();
-				const baseName = item.name.replace(/\.mdx?$/i, "");
-				const id =
-					baseName === "index" && prefix
-						? prefix
-						: prefix
-							? `${prefix}/${baseName}`
-							: baseName;
-				entries.push({ id, title, expired });
-			}
-		}
-	};
-	try {
-		walk(postsDir);
-	} catch {
-		return new Set();
-	}
-	const activeTitles = new Set(
-		entries.filter((e) => !e.expired && e.title).map((e) => e.title),
-	);
-	const basePrefix = base === "/" ? "" : base.replace(/\/+$/, "");
-	const excluded = new Set();
-	for (const entry of entries) {
-		if (!entry.expired) continue;
-		const hasDuplicateTitle = Boolean(entry.title && activeTitles.has(entry.title));
-		const slug =
-			hasDuplicateTitle && !entry.id.endsWith("-old")
-				? `${entry.id}-old`
-				: entry.id;
-		excluded.add(`${basePrefix}/posts/${slug}/`);
-		for (const loc of PREFIXED_LOCALES) {
-			excluded.add(`${basePrefix}/${loc}/posts/${slug}/`);
-		}
-	}
-	return excluded;
+let expiredPostPaths;
+function getExpiredPostPaths() {
+	expiredPostPaths ??= collectExpiredPostPaths({
+		base,
+		allPrefixedLocales: ALL_PREFIXED_LOCALES,
+		prefixedLocales: PREFIXED_LOCALES,
+	});
+	return expiredPostPaths;
 }
-
-const expiredPostPaths = collectExpiredPostPaths();
 
 // https://astro.build/config
 export default defineConfig({
@@ -129,11 +84,7 @@ export default defineConfig({
 				defaultLocale: "zh-cn",
 				locales: SITEMAP_LOCALES,
 			},
-			filter: (page) => {
-				const pathname = decodeURIComponent(new URL(page).pathname);
-				const normalized = pathname.endsWith("/") ? pathname : `${pathname}/`;
-				return !expiredPostPaths.has(normalized);
-			},
+			filter: (page) => !isExpiredSitemapPage(page, getExpiredPostPaths()),
 		}),
 		swup({
 			theme: false,
