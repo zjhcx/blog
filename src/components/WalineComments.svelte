@@ -9,6 +9,14 @@
 	export let path = "";
 	export let capApiEndpoint = "";
 	export let capWidgetUrl = "";
+	export let capFloating = false;
+	export let capFloatingPosition: "top" | "bottom" = "top";
+	export let capFloatingOffset = 8;
+
+	type CapWidgetElement = HTMLElement & {
+		token?: string;
+		solve?: () => Promise<{ success?: boolean; token?: string }>;
+	};
 
 	let container: HTMLDivElement | null = null;
 	let waline: WalineInstance | null = null;
@@ -19,6 +27,11 @@
 	let retryTimer: ReturnType<typeof setTimeout> | undefined;
 	let retryCount = 0;
 	let status: "loading" | "ready" | "error" = "loading";
+
+	let floatingObserver: MutationObserver | null = null;
+	let floatingCleanups: Array<() => void> = [];
+	let floatingWidgetSeq = 0;
+	const boundFloatingButtons = new WeakSet<HTMLButtonElement>();
 
 	function loadWalineStyle(): Promise<void> {
 		const existing = document.getElementById("waline-style") as HTMLLinkElement | null;
@@ -130,6 +143,180 @@
 		});
 	}
 
+	function teardownFloatingObserver(): void {
+		floatingObserver?.disconnect();
+		floatingObserver = null;
+		for (const cleanup of floatingCleanups) cleanup();
+		floatingCleanups = [];
+	}
+
+	function bindFloatingWidgets(): void {
+		if (!container || !capFloating || !capApiEndpoint.trim()) return;
+
+		for (const footer of container.querySelectorAll<HTMLElement>(".wl-footer")) {
+			const widget = footer.querySelector<CapWidgetElement>("cap-widget");
+			const button = footer.querySelector<HTMLButtonElement>("button.primary.wl-btn");
+			if (!widget || !button || boundFloatingButtons.has(button)) continue;
+
+			boundFloatingButtons.add(button);
+			if (!widget.id) widget.id = `cap-floating-widget-${++floatingWidgetSeq}`;
+
+			const position = capFloatingPosition === "bottom" ? "bottom" : "top";
+			const offset = Number.isFinite(capFloatingOffset) ? Math.max(0, capFloatingOffset) : 8;
+			button.setAttribute("data-cap-floating", `#${widget.id}`);
+			button.setAttribute("data-cap-floating-position", position);
+			button.setAttribute("data-cap-floating-offset", String(offset));
+			widget.style.display = "none";
+
+			let bypassNextClick = false;
+			let awaitingSolve = false;
+			let open = false;
+			let showTimer: ReturnType<typeof setTimeout> | undefined;
+			let hideFadeTimer: ReturnType<typeof setTimeout> | undefined;
+			let hideDoneTimer: ReturnType<typeof setTimeout> | undefined;
+			let clickTimer: ReturnType<typeof setTimeout> | undefined;
+
+			const clearTimers = () => {
+				clearTimeout(showTimer);
+				clearTimeout(hideFadeTimer);
+				clearTimeout(hideDoneTimer);
+				clearTimeout(clickTimer);
+			};
+
+			const hideWidget = (delay = 0) => {
+				clearTimeout(showTimer);
+				clearTimeout(hideFadeTimer);
+				clearTimeout(hideDoneTimer);
+				hideFadeTimer = setTimeout(() => {
+					widget.style.transform = "scale(0.98)";
+					widget.style.opacity = "0";
+					widget.style.marginTop = "-4px";
+				}, delay);
+				hideDoneTimer = setTimeout(() => {
+					widget.style.display = "none";
+					open = false;
+				}, delay + 200);
+			};
+
+			const positionWidget = () => {
+				clearTimeout(showTimer);
+				clearTimeout(hideFadeTimer);
+				clearTimeout(hideDoneTimer);
+				Object.assign(widget.style, {
+					display: "block",
+					position: "absolute",
+					zIndex: "99999",
+					opacity: "0",
+					transform: "scale(0.98)",
+					marginTop: "-4px",
+					boxShadow: "rgba(0, 0, 0, 0.05) 0px 6px 24px 0px",
+					borderRadius: "14px",
+					transition: "opacity 0.15s, margin-top 0.2s, transform 0.2s",
+				});
+				open = true;
+
+				const btnRect = button.getBoundingClientRect();
+				const parentRect = (
+					(widget.offsetParent as HTMLElement | null) ?? document.documentElement
+				).getBoundingClientRect();
+				const idealLeft = btnRect.left + (btnRect.width - widget.offsetWidth) / 2;
+				const clampedLeft = Math.max(2, Math.min(idealLeft, window.innerWidth - widget.offsetWidth));
+				widget.style.left = `${clampedLeft - parentRect.left}px`;
+
+				if (position === "top") {
+					const clampedTop = Math.max(0, btnRect.top - widget.offsetHeight - offset);
+					widget.style.top = `${clampedTop - parentRect.top}px`;
+				} else {
+					const clampedTop = Math.min(
+						btnRect.bottom + offset,
+						window.innerHeight - widget.offsetHeight,
+					);
+					widget.style.top = `${clampedTop - parentRect.top}px`;
+				}
+
+				showTimer = setTimeout(() => {
+					widget.style.transform = "scale(1)";
+					widget.style.opacity = "1";
+					widget.style.marginTop = "0";
+				}, 5);
+			};
+
+			const onSolve = (event: Event) => {
+				awaitingSolve = false;
+				const token = (event as CustomEvent<{ token?: string }>).detail?.token;
+				if (token) {
+					button.setAttribute("data-cap-token", token);
+					button.setAttribute("data-cap-progress", "done");
+				}
+				hideWidget(500);
+				clearTimeout(clickTimer);
+				clickTimer = setTimeout(() => {
+					bypassNextClick = true;
+					button.click();
+				}, 500);
+			};
+
+			const onError = () => {
+				awaitingSolve = false;
+			};
+
+			const onButtonClick = (event: MouseEvent) => {
+				if (bypassNextClick) {
+					bypassNextClick = false;
+					return;
+				}
+				if (widget.token) return;
+
+				event.stopImmediatePropagation();
+				event.preventDefault();
+				positionWidget();
+				widget.solve?.().catch(() => {});
+
+				if (awaitingSolve) return;
+				awaitingSolve = true;
+				widget.addEventListener("solve", onSolve, { once: true });
+			};
+
+			const onPointerDown = (event: PointerEvent) => {
+				if (!open) return;
+				const target = event.target as Node | null;
+				if (target && !widget.contains(target) && !button.contains(target)) {
+					hideWidget(0);
+				}
+			};
+
+			const onKeyDown = (event: KeyboardEvent) => {
+				if (open && event.key === "Escape") hideWidget(0);
+			};
+
+			button.addEventListener("click", onButtonClick, true);
+			widget.addEventListener("error", onError);
+			document.addEventListener("pointerdown", onPointerDown);
+			document.addEventListener("keydown", onKeyDown);
+
+			floatingCleanups.push(() => {
+				clearTimers();
+				button.removeEventListener("click", onButtonClick, true);
+				widget.removeEventListener("solve", onSolve);
+				widget.removeEventListener("error", onError);
+				document.removeEventListener("pointerdown", onPointerDown);
+				document.removeEventListener("keydown", onKeyDown);
+			});
+		}
+	}
+
+	function syncFloatingObserver(): void {
+		if (!mounted || !container || !capFloating || !capApiEndpoint.trim()) {
+			teardownFloatingObserver();
+			return;
+		}
+		if (!floatingObserver) {
+			floatingObserver = new MutationObserver(() => bindFloatingWidgets());
+			floatingObserver.observe(container, { childList: true, subtree: true });
+		}
+		bindFloatingWidgets();
+	}
+
 	function retry(): void {
 		retryCount = 0;
 		queueWalineSync();
@@ -138,10 +325,12 @@
 	onMount(() => {
 		mounted = true;
 		queueWalineSync();
+		syncFloatingObserver();
 
 		return () => {
 			mounted = false;
 			clearTimeout(retryTimer);
+			teardownFloatingObserver();
 			waline?.destroy();
 			waline = null;
 		};
@@ -152,8 +341,12 @@
 		path;
 		capApiEndpoint;
 		capWidgetUrl;
+		capFloating;
+		capFloatingPosition;
+		capFloatingOffset;
 		$language;
 		queueWalineSync();
+		syncFloatingObserver();
 	}
 </script>
 

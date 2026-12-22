@@ -232,6 +232,9 @@ export type CommentConfig = {
 	serverURL: string;
 	capApiEndpoint?: string;
 	capWidgetUrl?: string;
+	capFloating?: boolean;
+	capFloatingPosition?: "top" | "bottom";
+	capFloatingOffset?: number;
 };
 
 export type ViewCountConfig = {

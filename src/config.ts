@@ -408,6 +408,9 @@ export const CommentConfig: CommentConfigType = {
 	serverURL: "https://cmt.zjh.li",
 	capApiEndpoint: "https://cap.zjh.li/28ba7b93bd/",
 	capWidgetUrl: "/vendor/cap/cap.min.js",
+	capFloating: true,
+	capFloatingPosition: "top",
+	capFloatingOffset: 8,
 };
 
 export const licenseConfig: LicenseConfig = {
