@@ -80,7 +80,7 @@ const hasVipLabel = (item: FollowItem) =>
 						style={`animation-delay: calc(var(--content-delay) + ${index * 50}ms)`}
 					>
 						<div class="follows-avatar-wrap">
-							<img class="follows-avatar" src={item.face} alt={item.uname} loading="lazy" referrerpolicy="no-referrer" />
+							<img class="follows-avatar" src={item.face} alt={item.uname} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
 							{hasOfficialVerify(item) && (
 								<span
 									class="follows-auth-icon"

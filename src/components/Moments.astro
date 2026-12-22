@@ -92,7 +92,7 @@ const currentLang = getLocaleFromPath(Astro.url.pathname);
 					>
 						<div class="moments-avatar">
 							{item.source.avatar ? (
-								<img src={item.source.avatar} alt={item.source.name} loading="lazy" />
+								<img src={item.source.avatar} alt={item.source.name} loading="lazy" decoding="async" />
 							) : (
 								<Icon name="material-symbols:rss-feed-rounded" />
 							)}

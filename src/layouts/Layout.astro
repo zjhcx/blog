@@ -259,7 +259,7 @@ const umamiWebsiteId = analyticsConfig.umami.websiteId.trim();
 
 .enable-banner #top-row {
 	height: calc(var(--banner-height-home) - 4.5rem);
-	transition: all 300ms;
+	transition: height 300ms;
 }
 
 .enable-banner.is-home #sidebar-sticky {
@@ -374,15 +374,8 @@ function showBanner() {
 	banner.classList.remove('opacity-0', 'scale-105');
 }
 
-function applyPageChromeStyles() {
-	const pageBgImage = `url("${url("/bg.webp")}")`;
-	document.documentElement.style.setProperty('--page-bg-image', pageBgImage);
-	document.body.style.setProperty('--page-bg-image', pageBgImage);
-}
-
 function init() {
 	// disableAnimation()()		// TODO
-	applyPageChromeStyles();
 	loadTheme();
 	loadHue();
 	showBanner();
@@ -417,12 +410,9 @@ const setup = () => {
 		if (!navbar || !document.body.classList.contains('lg:is-home')) {
 			return
 		}
-		if (document.body.scrollTop >= threshold || document.documentElement.scrollTop >= threshold) {
+		if (window.scrollY >= threshold) {
 			navbar.classList.add('navbar-hidden')
 		}
-	})
-	window.swup.hooks.on('content:replace', () => {
-		applyPageChromeStyles();
 	})
 	window.swup.hooks.on('visit:start', (visit: {to: {url: string}}) => {
 		// change banner height immediately when a link is clicked
@@ -446,9 +436,7 @@ const setup = () => {
 		}
 	});
 	window.swup.hooks.on('page:view', () => {
-		applyPageChromeStyles();
-
-		// hide the temp high element when the transition is done
+		// keep the temp high element visible until visit:end
 		const heightExtend = document.getElementById('page-height-extend')
 		if (heightExtend) {
 			heightExtend.classList.remove('hidden')
@@ -475,42 +463,48 @@ if (window?.swup?.hooks) {
 	document.addEventListener('swup:enable', setup)
 }
 
-let backToTopBtn = document.getElementById('back-to-top-btn');
-let toc = document.getElementById('toc-wrapper');
-let navbar = document.getElementById('navbar-wrapper')
+const backToTopBtn = document.getElementById('back-to-top-btn');
+const toc = document.getElementById('toc-wrapper');
+const navbar = document.getElementById('navbar-wrapper');
+let lastBackToTopHidden: boolean | undefined;
+let lastTocHidden: boolean | undefined;
+let lastNavbarHidden: boolean | undefined;
+
 function scrollFunction() {
-	let bannerHeight = window.innerHeight * (BANNER_HEIGHT / 100)
+	const scrollTop = window.scrollY;
+	const innerHeight = window.innerHeight;
+	const baseBannerHeight = innerHeight * (BANNER_HEIGHT / 100);
 
 	if (backToTopBtn) {
-		if (document.body.scrollTop > bannerHeight || document.documentElement.scrollTop > bannerHeight) {
-			backToTopBtn.classList.remove('hide')
-		} else {
-			backToTopBtn.classList.add('hide')
+		const hide = scrollTop <= baseBannerHeight;
+		if (hide !== lastBackToTopHidden) {
+			lastBackToTopHidden = hide;
+			backToTopBtn.classList.toggle('hide', hide);
 		}
 	}
 
 	if (bannerEnabled && toc) {
-		if (document.body.scrollTop > bannerHeight || document.documentElement.scrollTop > bannerHeight) {
-			toc.classList.remove('toc-hide')
-		} else {
-			toc.classList.add('toc-hide')
+		const hide = scrollTop <= baseBannerHeight;
+		if (hide !== lastTocHidden) {
+			lastTocHidden = hide;
+			toc.classList.toggle('toc-hide', hide);
 		}
 	}
 
-	if (!bannerEnabled) return
+	if (!bannerEnabled) return;
 	if (navbar) {
-		const NAVBAR_HEIGHT = 72
-		const MAIN_PANEL_EXCESS_HEIGHT = MAIN_PANEL_OVERLAPS_BANNER_HEIGHT * 16			// The height the main panel overlaps the banner
+		const NAVBAR_HEIGHT = 72;
+		const MAIN_PANEL_EXCESS_HEIGHT = MAIN_PANEL_OVERLAPS_BANNER_HEIGHT * 16;
 
-		let bannerHeight = BANNER_HEIGHT
+		let bannerHeight = BANNER_HEIGHT;
 		if (document.body.classList.contains('lg:is-home') && window.innerWidth >= 1024) {
-			bannerHeight = BANNER_HEIGHT_HOME
+			bannerHeight = BANNER_HEIGHT_HOME;
 		}
-		let threshold = window.innerHeight * (bannerHeight / 100) - NAVBAR_HEIGHT - MAIN_PANEL_EXCESS_HEIGHT - 16
-		if (document.body.scrollTop >= threshold || document.documentElement.scrollTop >= threshold) {
-			navbar.classList.add('navbar-hidden')
-		} else {
-			navbar.classList.remove('navbar-hidden')
+		const threshold = innerHeight * (bannerHeight / 100) - NAVBAR_HEIGHT - MAIN_PANEL_EXCESS_HEIGHT - 16;
+		const hidden = scrollTop >= threshold;
+		if (hidden !== lastNavbarHidden) {
+			lastNavbarHidden = hidden;
+			navbar.classList.toggle('navbar-hidden', hidden);
 		}
 	}
 }
@@ -525,11 +519,17 @@ window.addEventListener("scroll", () => {
 	});
 }, { passive: true })
 
+let resizeTicking = false;
 window.addEventListener("resize", () => {
-	// calculate the --banner-height-extend, which needs to be a multiple of 4 to avoid blurry text
-	let offset = Math.floor(window.innerHeight * (BANNER_HEIGHT_EXTEND / 100));
-	offset = offset - offset % 4;
-	document.documentElement.style.setProperty('--banner-height-extend', `${offset}px`);
+	if (resizeTicking) return;
+	resizeTicking = true;
+	requestAnimationFrame(() => {
+		resizeTicking = false;
+		// calculate the --banner-height-extend, which needs to be a multiple of 4 to avoid blurry text
+		let offset = Math.floor(window.innerHeight * (BANNER_HEIGHT_EXTEND / 100));
+		offset = offset - offset % 4;
+		document.documentElement.style.setProperty('--banner-height-extend', `${offset}px`);
+	});
 }, { passive: true })
 
 </script>
