@@ -14,10 +14,10 @@ test("npm and pnpm locks contain no vulnerable KaTeX or serializer versions", ()
 	);
 	for (const [name, entry] of Object.entries(lock.packages)) {
 		if (name.endsWith("/katex") && !name.endsWith("/@types/katex")) {
-			assert.equal(entry.version, "0.18.10", name);
+			assert.equal(entry.version, "0.19.1", name);
 		}
 		if (name.endsWith("/serialize-javascript")) {
-			assert.equal(entry.version, "7.1.4", name);
+			assert.equal(entry.version, "7.1.5", name);
 		}
 	}
 
@@ -33,8 +33,8 @@ test("npm and pnpm locks contain no vulnerable KaTeX or serializer versions", ()
 	].map((m) => m[1]);
 	assert.ok(katexMatches.length > 0);
 	assert.ok(serializerMatches.length > 0);
-	for (const version of katexMatches) assert.equal(version, "0.18.10");
-	for (const version of serializerMatches) assert.equal(version, "7.1.4");
+	for (const version of katexMatches) assert.equal(version, "0.19.1");
+	for (const version of serializerMatches) assert.equal(version, "7.1.5");
 });
 
 test("math integrations resolve safe KaTeX and retain rendering/trust checks", () => {
@@ -45,7 +45,7 @@ test("math integrations resolve safe KaTeX and retain rendering/trust checks", (
 	];
 	for (const localRequire of mathIntegrations) {
 		const katex = localRequire("katex");
-		assert.equal(katex.version, "0.18.10");
+		assert.equal(katex.version, "0.19.1");
 		for (const displayMode of [false, true]) {
 			assert.match(
 				katex.renderToString("\\frac{a}{b} + x^2", { displayMode }),

@@ -1,10 +1,10 @@
 # Keep these targeted security overrides in sync with package.json (npm).
 overrides:
-  '@tailwindcss/typography>postcss-selector-parser': '6.1.5'
-  katex: '0.18.10'
-  'rollup-plugin-terser>serialize-javascript': '7.1.4'
-  'stylus>glob': '14.0.2'
-  'glob@14.0.2>minimatch': '11.0.1'
+  '@tailwindcss/typography>postcss-selector-parser': '6.1.6'
+  katex: '0.19.1'
+  'rollup-plugin-terser>serialize-javascript': '7.1.5'
+  'stylus>glob': '14.0.9'
+  'glob@14.0.9>minimatch': '11.0.21'
 
 allowBuilds:
   '@parcel/watcher': false
@@ -13,14 +13,15 @@ allowBuilds:
   swup: false
 
 minimumReleaseAgeExclude:
-  - '@biomejs/biome@2.6.5'
-  - '@biomejs/cli-android-arm64@2.6.5'
-  - '@biomejs/cli-android-x64@2.6.5'
-  - '@biomejs/cli-darwin-arm64@2.6.5'
-  - '@biomejs/cli-darwin-x64@2.6.5'
-  - '@biomejs/cli-linux-arm64-musl@2.6.5'
-  - '@biomejs/cli-linux-arm64@2.6.5'
-  - '@biomejs/cli-linux-x64-musl@2.6.5'
-  - '@biomejs/cli-linux-x64@2.6.5'
-  - '@biomejs/cli-win32-arm64@2.6.5'
-  - '@biomejs/cli-win32-x64@2.6.5'
+  - '@biomejs/biome@2.6.11'
+  - '@biomejs/cli-android-arm64@2.6.11'
+  - '@biomejs/cli-android-x64@2.6.11'
+  - '@biomejs/cli-darwin-arm64@2.6.11'
+  - '@biomejs/cli-darwin-x64@2.6.11'
+  - '@biomejs/cli-linux-arm64-musl@2.6.11'
+  - '@biomejs/cli-linux-arm64@2.6.11'
+  - '@biomejs/cli-linux-x64-musl@2.6.11'
+  - '@biomejs/cli-linux-x64@2.6.11'
+  - '@biomejs/cli-win32-arm64@2.6.11'
+  - '@biomejs/cli-win32-x64@2.6.11'
+  - minimatch@11.0.21
