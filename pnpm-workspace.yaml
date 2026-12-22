@@ -2,8 +2,9 @@
 overrides:
   '@swup/plugin': '4.0.0'
   '@tailwindcss/typography>postcss-selector-parser': '6.1.6'
-  'anymatch>picomatch': '4.0.7'
+  diff: 'file:./third_party/diff'
   katex: '0.19.1'
+  picomatch: 'file:./third_party/picomatch'
   'svgo>css-select': '7.0.0'
   'svgo>css-what': '8.1.0'
   'css-select@7.0.0>css-what': '8.1.0'
@@ -16,6 +17,10 @@ allowBuilds:
   esbuild: false
   sharp: false
   swup: false
+
+peerDependencyRules:
+  allowAny:
+    - picomatch
 
 minimumReleaseAgeExclude:
   - '@biomejs/biome@2.6.11'
