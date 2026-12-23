@@ -354,15 +354,15 @@ export async function getFavoriteResources(
 		return { folder: null, items: [], errorMessage: "" };
 	}
 
-	if (!favoriteResourcesPromiseMap.has(mediaId)) {
-		favoriteResourcesPromiseMap.set(
-			mediaId,
+	let promise = favoriteResourcesPromiseMap.get(mediaId);
+	if (!promise) {
+		promise =
 			FavoritesConfig.detailSource === "api"
 				? getFavoriteResourcesFromApi(mediaId)
-				: getFavoriteResourcesFromJson(mediaId),
-		);
+				: getFavoriteResourcesFromJson(mediaId);
+		favoriteResourcesPromiseMap.set(mediaId, promise);
 	}
-	return favoriteResourcesPromiseMap.get(mediaId)!;
+	return promise;
 }
 
 export function getFavoriteFolderUrl(folder: FavoriteFolder): string {

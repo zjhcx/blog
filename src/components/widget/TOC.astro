@@ -1,7 +1,7 @@
 ---
 import type { MarkdownHeading } from "astro";
 import { siteConfig } from "../../config";
-import { url } from "../../utils/url-utils";
+import { stripLocalePrefix } from "../../i18n/locales";
 
 interface Props {
 	class?: string;
@@ -16,7 +16,12 @@ for (const heading of headings) {
 }
 
 const className = Astro.props.class;
-const isPostsRoute = Astro.url.pathname.startsWith(url("/posts/"));
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const pathnameWithoutBase =
+	base && Astro.url.pathname.startsWith(base)
+		? Astro.url.pathname.slice(base.length) || "/"
+		: Astro.url.pathname;
+const isPostsRoute = stripLocalePrefix(pathnameWithoutBase).startsWith("/posts/");
 
 const removeTailingHash = (text: string) => {
 	let lastIndexOfHash = text.lastIndexOf("#");
@@ -71,6 +76,12 @@ class TableOfContents extends HTMLElement {
     tocEntries: HTMLAnchorElement[] = [];
     active: boolean[] = [];
     activeIndicator: HTMLElement | null = null;
+    initialized = false;
+    animEl: Element | null = null;
+    onAnimationEnd = () => {
+        this.init();
+    };
+    initFallbackTimer: ReturnType<typeof setTimeout> | null = null;
 
     constructor() {
         super();
@@ -165,16 +176,18 @@ class TableOfContents extends HTMLElement {
     fallback = () => {
         if (!this.sections.length) return;
 
+        const viewportHeight = window.innerHeight;
         for (let i = 0; i < this.sections.length; i++) {
-            let offsetTop = this.sections[i].getBoundingClientRect().top;
-            let offsetBottom = this.sections[i].getBoundingClientRect().bottom;
+            const section = this.sections[i];
+            if (!section) continue;
+            const { top: offsetTop, bottom: offsetBottom } = section.getBoundingClientRect();
 
-            if (this.isInRange(offsetTop, 0, window.innerHeight)
-                || this.isInRange(offsetBottom, 0, window.innerHeight)
-                || (offsetTop < 0 && offsetBottom > window.innerHeight)) {                    
+            if (this.isInRange(offsetTop, 0, viewportHeight)
+                || this.isInRange(offsetBottom, 0, viewportHeight)
+                || (offsetTop < 0 && offsetBottom > viewportHeight)) {                    
                 this.markActiveHeading(i);
             }
-            else if (offsetTop > window.innerHeight) break;
+            else if (offsetTop > viewportHeight) break;
         }
     };
 
@@ -205,16 +218,32 @@ class TableOfContents extends HTMLElement {
     connectedCallback() {
         // wait for the onload animation to finish, which makes the `getBoundingClientRect` return correct values
         const element = document.querySelector('.prose');
-        if (element) {
-            element.addEventListener('animationend', () => {
-                this.init();
-            }, { once: true });
-        } else {
+        if (!element) {
             console.debug('Animation element not found');
+            return;
         }
+        if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+            this.init();
+            return;
+        }
+        this.animEl = element;
+        element.addEventListener('animationend', this.onAnimationEnd, { once: true });
+        // Ensure TOC initializes even if the CSS animation already ended or was skipped.
+        this.initFallbackTimer = setTimeout(() => {
+            this.init();
+        }, 600);
     };
 
     init() {
+        if (this.initialized) return;
+        this.initialized = true;
+        if (this.initFallbackTimer !== null) {
+            clearTimeout(this.initFallbackTimer);
+            this.initFallbackTimer = null;
+        }
+        this.animEl?.removeEventListener('animationend', this.onAnimationEnd);
+        this.animEl = null;
+
         this.tocEl = document.getElementById(
             "toc-inner-wrapper"
         );
@@ -247,20 +276,29 @@ class TableOfContents extends HTMLElement {
         }
         this.active = new Array(this.tocEntries.length).fill(false);
 
-        this.sections.forEach((section) =>
-            this.observer.observe(section)
-        );
+        for (const section of this.sections) {
+            if (section) this.observer.observe(section);
+        }
 
         this.fallback();
         this.update();
     };
 
     disconnectedCallback() {
-        this.sections.forEach((section) =>
-            this.observer.unobserve(section)
-        );
+        if (this.initFallbackTimer !== null) {
+            clearTimeout(this.initFallbackTimer);
+            this.initFallbackTimer = null;
+        }
+        this.animEl?.removeEventListener('animationend', this.onAnimationEnd);
+        this.animEl = null;
+        for (const section of this.sections) {
+            if (section) this.observer.unobserve(section);
+        }
         this.observer.disconnect();
-        this.tocEl?.removeEventListener("click", this.handleAnchorClick);
+        this.tocEl?.removeEventListener("click", this.handleAnchorClick, {
+            capture: true,
+        });
+        this.initialized = false;
     };
 }
 

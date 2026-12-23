@@ -278,7 +278,7 @@ html:not([data-theme-mode="dark"]) #scheme-switch:not([data-mounted]) > div {
 
 <script>
 import {getHue, getStoredTheme, setHue, setTheme} from "../utils/setting-utils";
-import {pathsEqual, url} from "../utils/url-utils";
+import {pathsEqual} from "../utils/url-utils";
 import {
 	BANNER_HEIGHT,
 	BANNER_HEIGHT_HOME,
@@ -334,23 +334,26 @@ function disableAnimation() {
 
 const bannerEnabled = !!document.getElementById('banner-wrapper')
 
-function setClickOutsideToClose(panel: string, ignores: string[]) {
-	document.addEventListener("click", event => {
-		let panelDom = document.getElementById(panel);
-		let tDom = event.target;
-		if (!(tDom instanceof Node)) return;		// Ensure the event target is an HTML Node
-		for (let ig of ignores) {
-			let ie = document.getElementById(ig)
-			if (ie == tDom || (ie?.contains(tDom))) {
-				return;
-			}
+const clickOutsidePanels: Array<{ panel: string; ignores: string[] }> = [
+	{ panel: "display-setting", ignores: ["display-setting", "display-settings-switch"] },
+	{ panel: "nav-menu-panel", ignores: ["nav-menu-panel", "nav-menu-switch"] },
+	{ panel: "search-panel", ignores: ["search-panel", "search-bar", "search-switch"] },
+];
+document.addEventListener("click", (event) => {
+	const tDom = event.target;
+	if (!(tDom instanceof Node)) return;
+	for (const { panel, ignores } of clickOutsidePanels) {
+		const panelDom = document.getElementById(panel);
+		if (!panelDom || panelDom.classList.contains("float-panel-closed")) continue;
+		const clickedIgnored = ignores.some((ig) => {
+			const ie = document.getElementById(ig);
+			return ie === tDom || Boolean(ie?.contains(tDom));
+		});
+		if (!clickedIgnored) {
+			panelDom.classList.add("float-panel-closed");
 		}
-		panelDom?.classList.add("float-panel-closed");
-	});
-}
-setClickOutsideToClose("display-setting", ["display-setting", "display-settings-switch"])
-setClickOutsideToClose("nav-menu-panel", ["nav-menu-panel", "nav-menu-switch"])
-setClickOutsideToClose("search-panel", ["search-panel", "search-bar", "search-switch"])
+	}
+});
 
 
 function loadTheme() {
@@ -384,19 +387,28 @@ function init() {
 /* Load settings when entering the site */
 init();
 
+let swupSetupDone = false;
+let visitEndTimer: ReturnType<typeof setTimeout> | null = null;
+let lastBackToTopHidden: boolean | undefined;
+let lastTocHidden: boolean | undefined;
+let lastNavbarHidden: boolean | undefined;
+let lastBannerHeightExtend: number | undefined;
+
+const backToTopBtn = document.getElementById('back-to-top-btn');
+let toc = document.getElementById('toc-wrapper');
+const navbar = document.getElementById('navbar-wrapper');
+
+function clearVisitEndTimer() {
+	if (visitEndTimer !== null) {
+		clearTimeout(visitEndTimer);
+		visitEndTimer = null;
+	}
+}
+
 const setup = () => {
-	// TODO: temp solution to change the height of the banner
-/*
-	window.swup.hooks.on('animation:out:start', () => {
-		const path = window.location.pathname
-		const body = document.querySelector('body')
-		if (path[path.length - 1] === '/' && !body.classList.contains('is-home')) {
-			body.classList.add('is-home')
-		} else if (path[path.length - 1] !== '/' && body.classList.contains('is-home')) {
-			body.classList.remove('is-home')
-		}
-	})
-*/
+	if (swupSetupDone || !window.swup?.hooks) return;
+	swupSetupDone = true;
+
 	window.swup.hooks.on('link:click', () => {
 		// Remove the delay for the first time page load
 		document.documentElement.style.setProperty('--content-delay', '0ms')
@@ -406,21 +418,22 @@ const setup = () => {
 			return
 		}
 		let threshold = window.innerHeight * (BANNER_HEIGHT / 100) - 72 - 16
-		let navbar = document.getElementById('navbar-wrapper')
 		if (!navbar || !document.body.classList.contains('lg:is-home')) {
 			return
 		}
 		if (window.scrollY >= threshold) {
 			navbar.classList.add('navbar-hidden')
+			lastNavbarHidden = true
 		}
 	})
 	window.swup.hooks.on('visit:start', (visit: {to: {url: string}}) => {
+		clearVisitEndTimer();
 		// change banner height immediately when a link is clicked
 		const bodyElement = document.querySelector('body')
 		if (pathsEqual(stripLocalePrefix(visit.to.url), '/')) {
-			bodyElement!.classList.add('lg:is-home');
+			bodyElement?.classList.add('lg:is-home');
 		} else {
-			bodyElement!.classList.remove('lg:is-home');
+			bodyElement?.classList.remove('lg:is-home');
 		}
 
 		// increase the page height during page transition to prevent the scrolling animation from jumping
@@ -430,7 +443,7 @@ const setup = () => {
 		}
 
 		// Hide the TOC while scrolling back to top
-		let toc = document.getElementById('toc-wrapper');
+		toc = document.getElementById('toc-wrapper');
 		if (toc) {
 			toc.classList.add('toc-not-ready')
 		}
@@ -441,16 +454,23 @@ const setup = () => {
 		if (heightExtend) {
 			heightExtend.classList.remove('hidden')
 		}
+		toc = document.getElementById('toc-wrapper');
+		lastBackToTopHidden = undefined;
+		lastTocHidden = undefined;
+		lastNavbarHidden = undefined;
+		scrollFunction();
 	});
 	window.swup.hooks.on('visit:end', (_visit: {to: {url: string}}) => {
-		setTimeout(() => {
+		clearVisitEndTimer();
+		visitEndTimer = setTimeout(() => {
+			visitEndTimer = null;
 			const heightExtend = document.getElementById('page-height-extend')
 			if (heightExtend) {
 				heightExtend.classList.add('hidden')
 			}
 
             // Just make the transition looks better
-            const toc = document.getElementById('toc-wrapper');
+            toc = document.getElementById('toc-wrapper');
             if (toc) {
                 toc.classList.remove('toc-not-ready')
             }
@@ -460,15 +480,8 @@ const setup = () => {
 if (window?.swup?.hooks) {
 	setup()
 } else {
-	document.addEventListener('swup:enable', setup)
+	document.addEventListener('swup:enable', setup, { once: true })
 }
-
-const backToTopBtn = document.getElementById('back-to-top-btn');
-const toc = document.getElementById('toc-wrapper');
-const navbar = document.getElementById('navbar-wrapper');
-let lastBackToTopHidden: boolean | undefined;
-let lastTocHidden: boolean | undefined;
-let lastNavbarHidden: boolean | undefined;
 
 function scrollFunction() {
 	const scrollTop = window.scrollY;
@@ -491,21 +504,19 @@ function scrollFunction() {
 		}
 	}
 
-	if (!bannerEnabled) return;
-	if (navbar) {
-		const NAVBAR_HEIGHT = 72;
-		const MAIN_PANEL_EXCESS_HEIGHT = MAIN_PANEL_OVERLAPS_BANNER_HEIGHT * 16;
+	if (!bannerEnabled || !navbar) return;
+	const NAVBAR_HEIGHT = 72;
+	const MAIN_PANEL_EXCESS_HEIGHT = MAIN_PANEL_OVERLAPS_BANNER_HEIGHT * 16;
 
-		let bannerHeight = BANNER_HEIGHT;
-		if (document.body.classList.contains('lg:is-home') && window.innerWidth >= 1024) {
-			bannerHeight = BANNER_HEIGHT_HOME;
-		}
-		const threshold = innerHeight * (bannerHeight / 100) - NAVBAR_HEIGHT - MAIN_PANEL_EXCESS_HEIGHT - 16;
-		const hidden = scrollTop >= threshold;
-		if (hidden !== lastNavbarHidden) {
-			lastNavbarHidden = hidden;
-			navbar.classList.toggle('navbar-hidden', hidden);
-		}
+	let bannerHeight = BANNER_HEIGHT;
+	if (document.body.classList.contains('lg:is-home') && window.innerWidth >= 1024) {
+		bannerHeight = BANNER_HEIGHT_HOME;
+	}
+	const threshold = innerHeight * (bannerHeight / 100) - NAVBAR_HEIGHT - MAIN_PANEL_EXCESS_HEIGHT - 16;
+	const hidden = scrollTop >= threshold;
+	if (hidden !== lastNavbarHidden) {
+		lastNavbarHidden = hidden;
+		navbar.classList.toggle('navbar-hidden', hidden);
 	}
 }
 
@@ -528,7 +539,10 @@ window.addEventListener("resize", () => {
 		// calculate the --banner-height-extend, which needs to be a multiple of 4 to avoid blurry text
 		let offset = Math.floor(window.innerHeight * (BANNER_HEIGHT_EXTEND / 100));
 		offset = offset - offset % 4;
-		document.documentElement.style.setProperty('--banner-height-extend', `${offset}px`);
+		if (offset !== lastBannerHeightExtend) {
+			lastBannerHeightExtend = offset;
+			document.documentElement.style.setProperty('--banner-height-extend', `${offset}px`);
+		}
 	});
 }, { passive: true })
 

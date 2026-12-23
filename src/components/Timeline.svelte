@@ -43,9 +43,10 @@
 		void loadMore();
 		return () => { mounted = false; controller?.abort(); };
 	});
-	const formatTime = (value: string) => new Intl.DateTimeFormat($language.replace("_", "-"), {
+	$: dateFormatter = new Intl.DateTimeFormat($language.replace("_", "-"), {
 		year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit",
-	}).format(new Date(value));
+	});
+	const formatTime = (value: string) => dateFormatter.format(new Date(value));
 </script>
 
 <div class="timeline-page">

@@ -178,27 +178,37 @@ if (!isMainThread) {
 	// (only for HTML files not already in the disk cache).
 	const uniqueScripts = new Set();
 	const uniqueStyles = new Set();
-	const uncachedHtmlFiles = [];
+	const workFiles = [];
+	let mainCacheHits = 0;
+	let mainBefore = 0;
+	let mainAfter = 0;
 
 	await Promise.all(
-		files
-			.filter((f) => path.extname(f).toLowerCase() === ".html")
-			.map(async (file) => {
-				const raw = await readFile(file);
-				const key = hashKey("html", raw);
-				try {
-					await stat(path.join(CACHE_DIR, key));
-					return;
-				} catch {}
-				uncachedHtmlFiles.push(file);
-				const src = raw.toString("utf8");
-				for (const m of src.matchAll(SCRIPT_RE)) {
-					if (isInlineJsScript(m[2], m[3])) uniqueScripts.add(m[3]);
-				}
-				for (const m of src.matchAll(STYLE_RE)) {
-					if (m[2] && m[2].trim()) uniqueStyles.add(m[2]);
-				}
-			}),
+		files.map(async (file) => {
+			const ext = path.extname(file).toLowerCase();
+			if (ext !== ".html") {
+				workFiles.push(file);
+				return;
+			}
+			const raw = await readFile(file);
+			const key = hashKey("html", raw);
+			const cached = await readCache(key);
+			if (cached) {
+				mainCacheHits++;
+				mainBefore += raw.length;
+				mainAfter += cached.length;
+				await writeFile(file, cached);
+				return;
+			}
+			workFiles.push(file);
+			const src = raw.toString("utf8");
+			for (const m of src.matchAll(SCRIPT_RE)) {
+				if (isInlineJsScript(m[2], m[3])) uniqueScripts.add(m[3]);
+			}
+			for (const m of src.matchAll(STYLE_RE)) {
+				if (m[2] && m[2].trim()) uniqueStyles.add(m[2]);
+			}
+		}),
 	);
 
 	const jsMap = new Map();
@@ -241,17 +251,27 @@ if (!isMainThread) {
 
 		if (CleanCSS && uniqueStyles.size > 0) {
 			const cleanCss = new CleanCSS();
-			for (const css of uniqueStyles) {
-				const out = cleanCss.minify(css).styles || css;
-				cssMap.set(css, out.length < css.length ? out : css);
-			}
+			await Promise.all(
+				[...uniqueStyles].map(async (css) => {
+					const key = hashKey("css", Buffer.from(css, "utf8"));
+					const cached = await readCache(key);
+					if (cached) {
+						cssMap.set(css, cached.toString("utf8"));
+						return;
+					}
+					const out = cleanCss.minify(css).styles || css;
+					const best = out.length < css.length ? out : css;
+					cssMap.set(css, best);
+					await writeCache(key, Buffer.from(best, "utf8"));
+				}),
+			);
 		}
 	}
 
 	const cpuCount = os.availableParallelism ? os.availableParallelism() : os.cpus().length;
-	const workerCount = Math.min(Math.max(1, cpuCount), 16, files.length || 1);
+	const workerCount = workFiles.length > 0 ? Math.min(Math.max(1, cpuCount), 16, workFiles.length) : 0;
 	const buckets = Array.from({ length: workerCount }, () => []);
-	files.forEach((file, i) => buckets[i % workerCount].push(file));
+	workFiles.forEach((file, i) => buckets[i % workerCount].push(file));
 
 	const selfFile = fileURLToPath(import.meta.url);
 	const results = await Promise.all(
@@ -272,10 +292,10 @@ if (!isMainThread) {
 			),
 	);
 
-	let before = 0;
-	let after = 0;
+	let before = mainBefore;
+	let after = mainAfter;
 	let images = 0;
-	let cacheHits = 0;
+	let cacheHits = mainCacheHits;
 	for (const r of results) {
 		before += r.before;
 		after += r.after;

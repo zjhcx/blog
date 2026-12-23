@@ -50,8 +50,11 @@ onMount(() => {
 		}
 	};
 
+	let swupHookBound = false;
 	const bindSwup = () => {
-		window.swup?.hooks?.on("page:view", syncOptionsWithLocation);
+		if (swupHookBound || !window.swup?.hooks) return;
+		swupHookBound = true;
+		window.swup.hooks.on("page:view", syncOptionsWithLocation);
 	};
 	if (window.swup?.hooks) {
 		bindSwup();
@@ -62,6 +65,10 @@ onMount(() => {
 	window.addEventListener("popstate", syncOptionsWithLocation);
 	document.addEventListener("pointerdown", handlePointerDown);
 	return () => {
+		document.removeEventListener("swup:enable", bindSwup);
+		if (swupHookBound) {
+			window.swup?.hooks?.off?.("page:view", syncOptionsWithLocation);
+		}
 		window.removeEventListener("popstate", syncOptionsWithLocation);
 		document.removeEventListener("pointerdown", handlePointerDown);
 	};

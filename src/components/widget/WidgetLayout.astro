@@ -17,11 +17,12 @@ interface Props {
 const { id, name, i18nKey, isCollapsed, collapsedHeight, style } = Astro.props;
 const className = Astro.props.class;
 const currentLang = getLocaleFromPath(Astro.url.pathname);
+const title = name ?? (i18nKey ? i18n(i18nKey, currentLang) : "");
 ---
 <widget-layout data-id={id} data-is-collapsed={String(isCollapsed)} class={"pb-4 card-base " + className} style={style}>
     <div class="font-bold transition text-lg text-neutral-900 dark:text-neutral-100 relative ml-8 mt-4 mb-2
         before:w-1 before:h-4 before:rounded-md before:bg-[var(--primary)]
-        before:absolute before:left-[-16px] before:top-[5.5px]">{name}</div>
+        before:absolute before:left-[-16px] before:top-[5.5px]">{title}</div>
     <div id={id} class:list={["collapse-wrapper px-4 overflow-hidden", {"collapsed": isCollapsed}]}>
         <slot></slot>
     </div>
@@ -50,11 +51,12 @@ const currentLang = getLocaleFromPath(Astro.url.pathname);
 
             const id = this.dataset.id;
             const btn = this.querySelector('.expand-btn');
-            const wrapper = this.querySelector(`#${id}`)
-            btn!.addEventListener('click', () => {
-                wrapper!.classList.remove('collapsed');
-                btn!.classList.add('hidden');
-            })
+            const wrapper = id ? document.getElementById(id) : null;
+            if (!btn || !wrapper) return;
+            btn.addEventListener('click', () => {
+                wrapper.classList.remove('collapsed');
+                btn.classList.add('hidden');
+            });
         }
     }
 

@@ -17,13 +17,18 @@ import { Icon } from "astro-icon/components";
 
 export async function getStaticPaths() {
 	const entries = await getAllNovelEntries();
-	return entries.map((entry) => {
-		const id = entry.id.replace(/\.mdx?$/, "");
-		return {
-			params: { slug: id.endsWith("/index") ? id.slice(0, -6) : id },
-			props: { entry },
-		};
-	});
+	return getPrefixedLocaleParams().flatMap(({ params: localeParams }) =>
+		entries.map((entry) => {
+			const id = entry.id.replace(/\.mdx?$/, "");
+			return {
+				params: {
+					...localeParams,
+					slug: id.endsWith("/index") ? id.slice(0, -6) : id,
+				},
+				props: { entry },
+			};
+		}),
+	);
 }
 
 const { entry } = Astro.props;
