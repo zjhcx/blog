@@ -255,7 +255,7 @@ test("GitHub inline script uses data for fetch and both log paths", async () => 
 
 test("post JSON-LD escapes HTML script delimiters while preserving JSON data", () => {
 	const page = fs.readFileSync(
-		new URL("../src/pages/posts/[...slug].astro", import.meta.url),
+		new URL("../src/components/PostDetailPage.astro", import.meta.url),
 		"utf8",
 	);
 	const expression = page.match(

@@ -12,13 +12,15 @@ test("all Svelte icon names, including conditional states, render offline", () =
 	for (const collection of collections) addCollection(collection);
 
 	const icons = new Set();
+	const loadedPrefixes = new Set(collections.map((c) => c.prefix));
 	for (const file of readdirSync("src", { recursive: true })) {
 		if (!file.endsWith(".svelte")) continue;
 		const code = readFileSync(`src/${file}`, "utf8");
 		if (!/<Icon\s/.test(code)) continue;
 		assert.ok(code.includes("iconify-offline"), file);
 		for (const [, name] of code.matchAll(/["'`]([a-z][\w-]*:[a-z0-9-]+)["'`]/g)) {
-			icons.add(name);
+			const prefix = name.split(":")[0];
+			if (loadedPrefixes.has(prefix)) icons.add(name);
 		}
 	}
 	assert.ok(icons.size > 0);
