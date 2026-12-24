@@ -1,6 +1,5 @@
 <script lang="ts">
-import Icon from "@iconify/svelte";
-import "@/utils/iconify-offline";
+import Icon from "@/utils/iconify-offline";
 import { onMount } from "svelte";
 import {
 	DEFAULT_LOCALE,
