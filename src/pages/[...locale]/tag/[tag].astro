@@ -1,34 +1,20 @@
 ---
-import type { GetStaticPaths } from "astro";
 import ArchiveList from "@components/ArchiveList.astro";
 import I18nKey from "@i18n/i18nKey";
-import {
-	getAllLocaleRestParams,
-	getLocaleFromPath,
-} from "@i18n/locales";
+import { getAllLocaleRestParams, getLocaleFromPath } from "@i18n/locales";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
-import {
-	getSortedPostsList,
-	getTagList,
-	type PostForList,
-} from "@utils/content-utils";
+import { getTagList, type PostForList } from "@utils/content-utils";
+import type { GetStaticPaths } from "astro";
 
 export const getStaticPaths = (async () => {
 	const paths = [];
-	for (const { params: localeParams, props: localeProps } of getAllLocaleRestParams()) {
-		const lang = localeProps.locale;
-		const [tags, posts] = await Promise.all([
-			getTagList(lang),
-			getSortedPostsList(lang),
-		]);
-		for (const { name } of tags) {
+	for (const { params, props } of getAllLocaleRestParams()) {
+		const tags = await getTagList(props.locale);
+		for (const { name, posts } of tags) {
 			paths.push({
-				params: { locale: localeParams.locale, tag: name },
-				props: {
-					tag: name,
-					posts: posts.filter((post) => post.data.tags.includes(name)),
-				},
+				params: { ...params, tag: name },
+				props: { tag: name, posts },
 			});
 		}
 	}

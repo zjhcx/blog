@@ -1,52 +1,28 @@
 ---
-import type { GetStaticPaths } from "astro";
 import ArchiveList from "@components/ArchiveList.astro";
 import I18nKey from "@i18n/i18nKey";
-import {
-	getAllLocaleRestParams,
-	getLocaleFromPath,
-} from "@i18n/locales";
+import { getAllLocaleRestParams, getLocaleFromPath } from "@i18n/locales";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
-import {
-	getSortedPostsList,
-	type PostForList,
-} from "@utils/content-utils";
+import { getCategoryList, type PostForList } from "@utils/content-utils";
+import type { GetStaticPaths } from "astro";
 
 export const getStaticPaths = (async () => {
 	const paths = [];
-	for (const { params: localeParams, props: localeProps } of getAllLocaleRestParams()) {
-		const lang = localeProps.locale;
-		const posts = await getSortedPostsList(lang);
-		const categories = new Set(
-			posts
-				.map((post) => post.data.category?.trim())
-				.filter((category): category is string => Boolean(category)),
-		);
-		for (const category of categories) {
+	for (const { params, props } of getAllLocaleRestParams()) {
+		const categories = await getCategoryList(props.locale);
+		for (const { name, slug, posts } of categories) {
 			paths.push({
-				params: { locale: localeParams.locale, category },
-				props: {
-					category,
-					posts: posts.filter((post) => post.data.category?.trim() === category),
-				},
-			});
-		}
-		const uncategorizedPosts = posts.filter((post) => !post.data.category?.trim());
-		if (uncategorizedPosts.length > 0) {
-			paths.push({
-				params: { locale: localeParams.locale, category: "uncategorized" },
-				props: {
-					category: i18n(I18nKey.uncategorized, lang),
-					posts: uncategorizedPosts,
-				},
+				params: { ...params, category: slug },
+				props: { category: name, posts },
 			});
 		}
 	}
 	return paths;
 }) satisfies GetStaticPaths;
 
-const { category, posts }: { category: string; posts: PostForList[] } = Astro.props;
+const { category, posts }: { category: string; posts: PostForList[] } =
+	Astro.props;
 const currentLang = getLocaleFromPath(Astro.url.pathname);
 const title = `${category} - ${i18n(I18nKey.categories, currentLang)}`;
 ---

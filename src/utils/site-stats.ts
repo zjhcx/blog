@@ -1,7 +1,7 @@
-import { getCollection } from "astro:content";
-import { isTranslatedPostId } from "./content-utils";
+import { getSortedPosts } from "./content-utils";
 
-const markdownNoise = /(?:```[\s\S]*?```|`[^`]*`|!??\[[^\]]*\]\([^)]*\)|<[^>]+>|[#>*_~|=-])/g;
+const markdownNoise =
+	/(?:```[\s\S]*?```|`[^`]*`|!??\[[^\]]*\]\([^)]*\)|<[^>]+>|[#>*_~|=-])/g;
 const cjkCharacter = /[\u3400-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]/g;
 const latinWord = /[\p{L}\p{N}]+/gu;
 
@@ -15,9 +15,7 @@ export interface SiteStats {
 let siteStatsPromise: Promise<SiteStats> | null = null;
 
 async function computeSiteStats(): Promise<SiteStats> {
-	const posts = await getCollection("posts", ({ id, data }) =>
-		!isTranslatedPostId(id) && (import.meta.env.PROD ? data.draft !== true : true),
-	);
+	const posts = await getSortedPosts();
 	const now = new Date();
 
 	let startedAt = now;
@@ -29,7 +27,8 @@ async function computeSiteStats(): Promise<SiteStats> {
 		const updatedAt = new Date(post.data.updated ?? post.data.published);
 
 		if (publishedAt < startedAt) startedAt = publishedAt;
-		if (updatedAt > lastUpdatedAt || lastUpdatedAt === now) lastUpdatedAt = updatedAt;
+		if (updatedAt > lastUpdatedAt || lastUpdatedAt === now)
+			lastUpdatedAt = updatedAt;
 
 		const plainText = (post.body ?? "").replace(markdownNoise, " ");
 		const cjkCount = plainText.match(cjkCharacter)?.length ?? 0;
