@@ -26,9 +26,9 @@ import { LinkPreset } from "./types/config";
 
 export const siteConfig: SiteConfig = {
 	title: "Chenxi's Blog",
-	subtitle: "开源项目与自托管笔记",
+	subtitle: "",
 	description:
-		"Chenxi 的个人博客，记录开源项目、自托管服务和建站实践，包括 GitHub 工具、短链接、域名配置与 CDN 加速。",
+		"Blog",
 	url: "https://zjh.li", // 默认站点地址（可被环境变量 SITE 覆盖）
 	repoUrl: "https://github.com/zjhcx/blog", // 页脚展示的开源仓库地址，留空则不显示
 	lang: "zh_CN", // 语言代码, e.g. 'en', 'zh_CN', 'ja', etc.
