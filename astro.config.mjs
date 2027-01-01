@@ -73,8 +73,7 @@ export default defineConfig({
 		},
 	},
 	build: {
-		// Inline tiny (<4KB) component stylesheets to avoid extra render-blocking requests,
-		// while keeping large shared stylesheets as cacheable external files.
+		// Use Vite's inline limit for component stylesheets too.
 		inlineStylesheets: "auto",
 	},
 	integrations: [
@@ -249,6 +248,8 @@ export default defineConfig({
 	vite: {
 		plugins: [tailwindcss(), iconifyOffline()],
 		build: {
+			// Keep small snippets inline, cache larger scripts and styles across routes.
+			assetsInlineLimit: 1024,
 			rollupOptions: {
 				onwarn(warning, warn) {
 					// temporarily suppress this warning

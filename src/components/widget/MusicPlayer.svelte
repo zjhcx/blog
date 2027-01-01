@@ -34,7 +34,7 @@
 	$: currentTrack = tracks[currentIndex] ?? null;
 	$: progress = duration > 0 ? (currentTime / duration) * 100 : 0;
 	$: volumeProgress = (isMuted ? 0 : volume) * 100;
-	$: activeLyricIndex = getActiveLyricIndex(currentTime, lyricLines);
+	$: activeLyricIndex = showLyrics ? getActiveLyricIndex(currentTime, lyricLines) : -1;
 
 	function formatTime(seconds: number): string {
 		if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -251,7 +251,7 @@
 		});
 	}
 
-	$: if ((currentTrack?.id ?? "") !== lyricTrackId) {
+	$: if (showLyrics && (currentTrack?.id ?? "") !== lyricTrackId) {
 		void loadLyrics(currentTrack);
 	}
 	$: if (activeLyricIndex !== lastScrolledLyricIndex) {

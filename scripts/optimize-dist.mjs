@@ -8,10 +8,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 
+import { shareIcons } from "./shared-icons.mjs";
+
 const CACHE_VERSION = "v4";
 const CACHE_DIR = path.resolve("node_modules/.cache/optimize-dist", CACHE_VERSION);
 const ROOT = path.resolve("dist");
-const SKIP_DIRS = new Set(["pagefind", "music", "vendor"]);
+const SKIP_DIRS = new Set(["pagefind", "vendor"]);
 
 function hashKey(prefix, buf) {
 	return `${prefix}-${createHash("sha256").update(buf).digest("hex").slice(0, 24)}`;
@@ -302,6 +304,13 @@ if (!isMainThread) {
 		images += r.images;
 		cacheHits += r.cacheHits;
 	}
+
+	// Run after cache restoration so cached and newly built pages use the same sprite.
+	await shareIcons(
+		files.filter((file) => file.endsWith(".html")),
+		ROOT,
+		process.env.SITE_BASE || process.env.BASE_PATH || "/",
+	);
 
 	console.log(
 		`optimize-dist: ${before} -> ${after} bytes (-${before - after}, ${images} images re-encoded, ${cacheHits}/${files.length} cached, ${workerCount} workers). dist now ${await dirSize(ROOT)} bytes.`,

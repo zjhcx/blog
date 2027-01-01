@@ -17,7 +17,14 @@ const className = Astro.props.class;
 const style = Astro.props.style;
 const currentLang = getLocaleFromPath(Astro.url.pathname);
 const { items } = await getMusicItems();
-const tracks = MusicConfig.enable ? items : [];
+// Astro serializes these props on every page. Keep full metadata on the music page.
+const tracks = MusicConfig.enable
+	? items.map(({ id, title, artist, duration, cover, sourceUrl, lyricUrl }) => ({
+			id, title, artist, duration, sourceUrl, lyricUrl,
+			// The sidebar renders a 52px cover. Keep signed and custom URLs intact.
+			cover: cover?.replace(/^(https:\/\/i\d+\.hdslb\.com\/[^?#]+)@672w_378h_1c\.webp$/, "$1@192w_108h_1c.webp"),
+		}))
+	: [];
 ---
 
 {

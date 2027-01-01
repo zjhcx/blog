@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { shareIcons } from "./shared-icons.mjs";
+
+test("shared icons preserve local variants and resolve under the deployment base", async (t) => {
+	const root = await mkdtemp(path.join(tmpdir(), "shared-icons-"));
+	t.after(() => rm(root, { recursive: true, force: true }));
+	await mkdir(path.join(root, "_astro"));
+	const files = ["index.html", "about.html", "404.html"].map((name) => path.join(root, name));
+	const symbol = '<symbol id="ai:mdi:home"><path fill="currentColor" d="M1 2h3"/></symbol>';
+	const use = '<use href="#ai:mdi:home"></use>';
+	const page = `<svg>${symbol}${use}</svg><svg>${use}</svg>`;
+	const variant = page.replace("M1", "M9");
+	await writeFile(files[0], page);
+	await writeFile(files[1], page);
+	await writeFile(files[2], variant);
+	await shareIcons(files, root, "/blog/");
+	const html = await readFile(files[0], "utf8");
+	assert.equal(html, await readFile(files[1], "utf8"));
+	assert.equal(await readFile(files[2], "utf8"), variant);
+	assert.ok(!html.includes("<symbol"));
+	const refs = [...html.matchAll(/href="\/blog\/(_astro\/icons\.[a-f0-9]+\.svg)#(\w+)"/g)];
+	assert.equal(refs.length, 2);
+	assert.equal(refs[0][0], refs[1][0]);
+	const sprite = await readFile(path.join(root, refs[0][1]), "utf8");
+	assert.ok(sprite.includes(symbol.replace("ai:mdi:home", refs[0][2])));
+});
